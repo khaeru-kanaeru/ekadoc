@@ -1,0 +1,6 @@
+{
+  "name": "Generator Dokumen FRM-HRD-003",
+  "description": "Generator Dokumen Pemberitahuan Mutasi Karyawan (FRM-HRD-003 REV. 01) PT Kinenta Indonesia dengan inline editor, database manpower, halaman lampiran, dan cetak PDF A4.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

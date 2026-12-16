@@ -1,0 +1,271 @@
+{
+  "entities": {
+    "PublicUserProfile": {
+      "title": "PublicUserProfile",
+      "description": "Non-PII work identity and QR signature configuration for directory lookup and approval routing.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "displayName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "nik": {
+          "type": "string",
+          "maxLength": 32
+        },
+        "department": {
+          "type": "string",
+          "maxLength": 80
+        },
+        "jobRole": {
+          "type": "string",
+          "enum": ["operator", "leader", "manager", "plant_manager", "hrd"]
+        },
+        "qrMode": {
+          "type": "string",
+          "enum": ["auto", "custom"]
+        },
+        "qrImageDataUrl": {
+          "type": "string",
+          "maxLength": 250000
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "uid",
+        "displayName",
+        "nik",
+        "department",
+        "jobRole",
+        "qrMode",
+        "qrImageDataUrl",
+        "updatedAt"
+      ]
+    },
+    "PrivateUserProfile": {
+      "title": "PrivateUserProfile",
+      "description": "Owner-only PII record storing user email.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "email": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 160
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["uid", "email", "updatedAt"]
+    },
+    "DocumentRecord": {
+      "title": "DocumentRecord",
+      "description": "Workflow document record for PMK, Cuti, and Lembur submissions with QR approval routing.",
+      "type": "object",
+      "properties": {
+        "docType": {
+          "type": "string",
+          "enum": ["pmk", "cuti", "lembur"]
+        },
+        "docCode": {
+          "type": "string",
+          "enum": ["FRM-HRD-003", "FRM-HRD-012", "FRM-OPS-004"]
+        },
+        "title": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 160
+        },
+        "subtitle": {
+          "type": "string",
+          "maxLength": 160
+        },
+        "status": {
+          "type": "string",
+          "enum": ["draft", "pending", "approved", "rejected"]
+        },
+        "creatorUid": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "creatorName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "creatorNik": {
+          "type": "string",
+          "maxLength": 32
+        },
+        "creatorRole": {
+          "type": "string",
+          "enum": ["operator", "leader", "manager", "plant_manager", "hrd"]
+        },
+        "creatorDepartment": {
+          "type": "string",
+          "maxLength": 80
+        },
+        "creatorQrMode": {
+          "type": "string",
+          "enum": ["auto", "custom"]
+        },
+        "creatorQrImageDataUrl": {
+          "type": "string",
+          "maxLength": 250000
+        },
+        "approverUid": {
+          "type": "string",
+          "maxLength": 128
+        },
+        "approverName": {
+          "type": "string",
+          "maxLength": 120
+        },
+        "approverRole": {
+          "type": "string",
+          "enum": ["", "operator", "leader", "manager", "plant_manager", "hrd"]
+        },
+        "approverUids": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "maxLength": 128
+          }
+        },
+        "approvers": {
+          "type": "array",
+          "items": {
+            "type": "object"
+          }
+        },
+        "currentApproverIndex": {
+          "type": "integer"
+        },
+        "currentApproverUid": {
+          "type": "string",
+          "maxLength": 128
+        },
+        "payload": {
+          "type": "object"
+        },
+        "approverSignature": {
+          "type": "object"
+        },
+        "approverSignatures": {
+          "type": "object"
+        },
+        "rejectionReason": {
+          "type": "string",
+          "maxLength": 500
+        },
+        "attachmentCount": {
+          "type": "integer"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "submittedAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "decidedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "docType",
+        "docCode",
+        "title",
+        "subtitle",
+        "status",
+        "creatorUid",
+        "creatorName",
+        "creatorNik",
+        "creatorRole",
+        "creatorDepartment",
+        "creatorQrMode",
+        "creatorQrImageDataUrl",
+        "approverUid",
+        "approverName",
+        "approverRole",
+        "payload",
+        "approverSignature",
+        "rejectionReason",
+        "attachmentCount",
+        "createdAt",
+        "updatedAt",
+        "submittedAt",
+        "decidedAt"
+      ]
+    },
+    "DocumentAttachment": {
+      "title": "DocumentAttachment",
+      "description": "Compressed attachment image belonging to a document record.",
+      "type": "object",
+      "properties": {
+        "creatorUid": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "imageDataUrl": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 600000
+        },
+        "caption": {
+          "type": "string",
+          "maxLength": 120
+        },
+        "order": {
+          "type": "integer"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["creatorUid", "imageDataUrl", "caption", "order", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/users_public/{userId}": {
+      "schema": { "$ref": "#/entities/PublicUserProfile" },
+      "description": "Public directory profiles and QR signature config for approval routing."
+    },
+    "/users_private/{userId}": {
+      "schema": { "$ref": "#/entities/PrivateUserProfile" },
+      "description": "Private PII records strictly isolated to owner and admin."
+    },
+    "/documents/{docId}": {
+      "schema": { "$ref": "#/entities/DocumentRecord" },
+      "description": "Document submissions, routing targets, payloads, and approval QR stamps."
+    },
+    "/documents/{docId}/attachments/{attachmentId}": {
+      "schema": { "$ref": "#/entities/DocumentAttachment" },
+      "description": "Supporting attachment images scoped to the parent document."
+    }
+  }
+}

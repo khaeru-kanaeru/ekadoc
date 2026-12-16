@@ -1,0 +1,350 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // 1. Global Safety Net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // 2. Primitives & Helpers
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerifiedUser() {
+      return isSignedIn() && (
+        request.auth.token.email_verified == true ||
+        (request.auth.token.email is string &&
+          request.auth.token.email.matches('^[a-z0-9_\\-]+@dms\\.kinenta\\.local$'))
+      );
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isAdmin() {
+      return isSignedIn() &&
+        request.auth.token.email_verified == true && (
+        exists(/databases/$(database)/documents/admins/$(request.auth.uid)) ||
+        request.auth.token.email == 'khae229@gmail.com'
+      );
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function isValidJobRole(role) {
+      return role in ['operator', 'leader', 'manager', 'plant_manager', 'hrd'];
+    }
+
+    function isValidPublicUser(data) {
+      return data.keys().hasAll([
+        'uid', 'displayName', 'nik', 'department', 'jobRole', 'qrMode', 'qrImageDataUrl', 'updatedAt'
+      ]) &&
+      data.keys().hasOnly([
+        'uid', 'displayName', 'nik', 'department', 'jobRole', 'qrMode', 'qrImageDataUrl', 'updatedAt'
+      ]) &&
+      isValidId(data.uid) &&
+      data.displayName is string && data.displayName.size() >= 1 && data.displayName.size() <= 120 &&
+      data.nik is string && data.nik.size() <= 32 &&
+      data.department is string && data.department.size() <= 80 &&
+      isValidJobRole(data.jobRole) &&
+      data.qrMode in ['auto', 'custom'] &&
+      data.qrImageDataUrl is string && data.qrImageDataUrl.size() <= 250000 &&
+      data.updatedAt == request.time;
+    }
+
+    function isValidPrivateUser(data) {
+      return data.keys().hasAll(['uid', 'email', 'updatedAt']) &&
+      data.keys().hasOnly(['uid', 'email', 'updatedAt']) &&
+      isValidId(data.uid) &&
+      data.email is string && data.email.size() >= 1 && data.email.size() <= 160 &&
+      data.updatedAt == request.time;
+    }
+
+    function isValidDocTypeAndCode(docType, docCode) {
+      return (docType == 'pmk' && docCode == 'FRM-HRD-003') ||
+        (docType == 'cuti' && docCode == 'FRM-HRD-012') ||
+        (docType == 'lembur' && docCode == 'FRM-OPS-004');
+    }
+
+    function isValidApproverSignature(sig) {
+      return sig == null || (
+        sig is map &&
+        sig.keys().hasAll(['uid', 'name', 'nik', 'role', 'qrMode', 'qrImageDataUrl', 'note', 'decidedAtIso']) &&
+        sig.keys().hasOnly(['uid', 'name', 'nik', 'role', 'qrMode', 'qrImageDataUrl', 'note', 'decidedAtIso']) &&
+        isValidId(sig.uid) &&
+        sig.name is string && sig.name.size() >= 1 && sig.name.size() <= 120 &&
+        sig.nik is string && sig.nik.size() <= 32 &&
+        isValidJobRole(sig.role) &&
+        sig.qrMode in ['auto', 'custom'] &&
+        sig.qrImageDataUrl is string && sig.qrImageDataUrl.size() <= 250000 &&
+        sig.note is string && sig.note.size() <= 500 &&
+        sig.decidedAtIso is string && sig.decidedAtIso.size() <= 64
+      );
+    }
+
+    function isValidDocument(data) {
+      return data.keys().hasAll([
+        'docType', 'docCode', 'title', 'subtitle', 'status',
+        'creatorUid', 'creatorName', 'creatorNik', 'creatorRole', 'creatorDepartment',
+        'creatorQrMode', 'creatorQrImageDataUrl',
+        'approverUid', 'approverName', 'approverRole',
+        'payload', 'approverSignature', 'rejectionReason', 'attachmentCount',
+        'createdAt', 'updatedAt', 'submittedAt', 'decidedAt'
+      ]) &&
+      data.keys().hasOnly([
+        'docType', 'docCode', 'title', 'subtitle', 'status',
+        'creatorUid', 'creatorName', 'creatorNik', 'creatorRole', 'creatorDepartment',
+        'creatorQrMode', 'creatorQrImageDataUrl',
+        'approverUid', 'approverName', 'approverRole',
+        'approverUids', 'approvers', 'currentApproverIndex', 'currentApproverUid',
+        'payload', 'approverSignature', 'approverSignatures', 'rejectionReason', 'attachmentCount',
+        'createdAt', 'updatedAt', 'submittedAt', 'decidedAt'
+      ]) &&
+      isValidDocTypeAndCode(data.docType, data.docCode) &&
+      data.title is string && data.title.size() >= 1 && data.title.size() <= 160 &&
+      data.subtitle is string && data.subtitle.size() <= 160 &&
+      data.status in ['draft', 'pending', 'approved', 'rejected'] &&
+      isValidId(data.creatorUid) &&
+      data.creatorName is string && data.creatorName.size() >= 1 && data.creatorName.size() <= 120 &&
+      data.creatorNik is string && data.creatorNik.size() <= 32 &&
+      isValidJobRole(data.creatorRole) &&
+      data.creatorDepartment is string && data.creatorDepartment.size() <= 80 &&
+      data.creatorQrMode in ['auto', 'custom'] &&
+      data.creatorQrImageDataUrl is string && data.creatorQrImageDataUrl.size() <= 250000 &&
+      data.approverUid is string && data.approverUid.size() <= 128 &&
+      data.approverName is string && data.approverName.size() <= 120 &&
+      data.approverRole in ['', 'operator', 'leader', 'manager', 'plant_manager', 'hrd'] &&
+      (!('approverUids' in data) || (data.approverUids is list && data.approverUids.size() <= 10)) &&
+      (!('approvers' in data) || (data.approvers is list && data.approvers.size() <= 10)) &&
+      (!('currentApproverIndex' in data) || (data.currentApproverIndex is int && data.currentApproverIndex >= 0 && data.currentApproverIndex <= 10)) &&
+      (!('currentApproverUid' in data) || (data.currentApproverUid is string && data.currentApproverUid.size() <= 128)) &&
+      data.payload is map &&
+      isValidApproverSignature(data.approverSignature) &&
+      (!('approverSignatures' in data) || data.approverSignatures is map) &&
+      data.rejectionReason is string && data.rejectionReason.size() <= 500 &&
+      data.attachmentCount is int && data.attachmentCount >= 0 && data.attachmentCount <= 10 &&
+      data.createdAt is timestamp &&
+      data.updatedAt == request.time &&
+      (data.submittedAt == null || data.submittedAt is timestamp) &&
+      (data.decidedAt == null || data.decidedAt is timestamp);
+    }
+
+    function isValidAttachment(data) {
+      return data.keys().hasAll(['creatorUid', 'imageDataUrl', 'caption', 'order', 'createdAt']) &&
+      data.keys().hasOnly(['creatorUid', 'imageDataUrl', 'caption', 'order', 'createdAt']) &&
+      isValidId(data.creatorUid) &&
+      data.imageDataUrl is string && data.imageDataUrl.size() >= 1 && data.imageDataUrl.size() <= 600000 &&
+      data.caption is string && data.caption.size() <= 120 &&
+      data.order is int && data.order >= 0 && data.order <= 10 &&
+      data.createdAt == request.time;
+    }
+
+    // Startup connection check document
+    match /test/connection {
+      allow get: if true;
+      allow list, write: if false;
+    }
+
+    // Bootstrapped admin directory
+    match /admins/{adminId} {
+      allow get: if isValidId(adminId) && (isOwner(adminId) || isAdmin());
+      allow list, write: if false;
+    }
+
+    // Public work directory (Non-PII)
+    match /users_public/{userId} {
+      allow get: if isValidId(userId) && isSignedIn();
+      allow list: if isSignedIn();
+      allow create: if isValidId(userId) && isVerifiedUser() &&
+        (isOwner(userId) || isAdmin()) &&
+        isValidPublicUser(incoming()) &&
+        incoming().uid == userId;
+      allow update: if isValidId(userId) && isVerifiedUser() &&
+        (isOwner(userId) || isAdmin()) &&
+        isValidPublicUser(incoming()) &&
+        incoming().uid == existing().uid;
+      allow delete: if isValidId(userId) && isAdmin();
+    }
+
+    // Private PII profile
+    match /users_private/{userId} {
+      allow get: if isValidId(userId) && (isOwner(userId) || isAdmin());
+      allow list: if isAdmin();
+      allow create: if isValidId(userId) && isVerifiedUser() &&
+        (isOwner(userId) || isAdmin()) &&
+        isValidPrivateUser(incoming()) &&
+        incoming().uid == userId;
+      allow update: if isValidId(userId) && isVerifiedUser() &&
+        (isOwner(userId) || isAdmin()) &&
+        isValidPrivateUser(incoming()) &&
+        incoming().uid == existing().uid;
+      allow delete: if isValidId(userId) && isAdmin();
+    }
+
+    // Document Records
+    match /documents/{docId} {
+      allow get: if isValidId(docId) && isSignedIn() && (
+        isAdmin() ||
+        existing().creatorUid == request.auth.uid ||
+        existing().approverUid == request.auth.uid ||
+        ('approverUids' in existing() && existing().approverUids is list &&
+          request.auth.uid in existing().approverUids)
+      );
+
+      allow list: if isSignedIn() && (
+        isAdmin() ||
+        resource.data.creatorUid == request.auth.uid ||
+        resource.data.approverUid == request.auth.uid ||
+        request.auth.uid in resource.data.approverUids
+      );
+
+      allow create: if isValidId(docId) && isVerifiedUser() &&
+        isValidDocument(incoming()) &&
+        incoming().creatorUid == request.auth.uid &&
+        incoming().createdAt == request.time &&
+        incoming().status in ['draft', 'pending'] &&
+        incoming().approverSignature == null &&
+        (!('approverSignatures' in incoming()) || incoming().approverSignatures.size() == 0) &&
+        incoming().decidedAt == null &&
+        (
+          (incoming().status == 'draft' && incoming().submittedAt == null) ||
+          (incoming().status == 'pending' &&
+            incoming().submittedAt == request.time &&
+            incoming().approverUids is list &&
+            incoming().approverUids.size() >= 1 &&
+            incoming().approverUids.size() <= 10 &&
+            isValidId(incoming().approverUid) &&
+            incoming().approverUid in incoming().approverUids &&
+            exists(/databases/$(database)/documents/users_public/$(incoming().approverUid)))
+        );
+
+      allow update: if isValidId(docId) && isVerifiedUser() &&
+        isValidDocument(incoming()) &&
+        incoming().creatorUid == existing().creatorUid &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().docType == existing().docType &&
+        incoming().docCode == existing().docCode && (
+          isAdmin() ||
+          // Action 1: Creator updates draft/rejected or submits for approval
+          (
+            existing().creatorUid == request.auth.uid &&
+            existing().status in ['draft', 'rejected'] &&
+            incoming().status in ['draft', 'pending'] &&
+            incoming().approverSignature == null &&
+            (!('approverSignatures' in incoming()) || incoming().approverSignatures.size() == 0) &&
+            incoming().decidedAt == null &&
+            incoming().diff(existing()).affectedKeys().hasOnly([
+              'title', 'subtitle', 'status', 'creatorName', 'creatorNik',
+              'creatorRole', 'creatorDepartment', 'creatorQrMode', 'creatorQrImageDataUrl',
+              'approverUid', 'approverName', 'approverRole',
+              'approverUids', 'approvers', 'currentApproverIndex', 'currentApproverUid',
+              'payload', 'approverSignature', 'approverSignatures', 'rejectionReason', 'attachmentCount',
+              'updatedAt', 'submittedAt', 'decidedAt'
+            ]) &&
+            (
+              (incoming().status == 'draft') ||
+              (incoming().status == 'pending' &&
+                incoming().submittedAt == request.time &&
+                incoming().approverUids is list &&
+                incoming().approverUids.size() >= 1 &&
+                incoming().approverUids.size() <= 10 &&
+                isValidId(incoming().approverUid) &&
+                incoming().approverUid in incoming().approverUids &&
+                exists(/databases/$(database)/documents/users_public/$(incoming().approverUid)))
+            )
+          ) ||
+          // Action 2: Current active approver in the queue approves or rejects pending document
+          (
+            (
+              ('currentApproverUid' in existing() &&
+                existing().currentApproverUid is string &&
+                existing().currentApproverUid != '' &&
+                existing().currentApproverUid == request.auth.uid) ||
+              ((!('currentApproverUid' in existing()) ||
+                !(existing().currentApproverUid is string) ||
+                existing().currentApproverUid == '') &&
+                (existing().approverUid == request.auth.uid ||
+                  ('approverUids' in existing() && existing().approverUids is list &&
+                    request.auth.uid in existing().approverUids)))
+            ) &&
+            existing().status == 'pending' &&
+            incoming().status in ['pending', 'approved', 'rejected'] &&
+            incoming().diff(existing()).affectedKeys().hasOnly([
+              'status', 'approverUid', 'approverName', 'approverRole',
+              'currentApproverIndex', 'currentApproverUid',
+              'approverSignature', 'approverSignatures', 'rejectionReason', 'payload', 'updatedAt', 'decidedAt'
+            ]) &&
+            (
+              (incoming().status in ['pending', 'approved'] &&
+                incoming().approverSignatures is map &&
+                request.auth.uid in incoming().approverSignatures &&
+                isValidApproverSignature(incoming().approverSignatures[request.auth.uid]) &&
+                incoming().approverSignatures[request.auth.uid].uid == request.auth.uid &&
+                (!('approverSignatures' in existing()) ||
+                  !(existing().approverSignatures is map) ||
+                  incoming().approverSignatures.diff(existing().approverSignatures).affectedKeys().hasOnly([request.auth.uid])) &&
+                (
+                  (incoming().status == 'approved' &&
+                    incoming().decidedAt == request.time &&
+                    incoming().approverSignature != null) ||
+                  (incoming().status == 'pending' &&
+                    incoming().decidedAt == null &&
+                    (
+                      !('currentApproverUid' in incoming()) ||
+                      (isValidId(incoming().currentApproverUid) &&
+                        'approverUids' in existing() && existing().approverUids is list &&
+                        incoming().currentApproverUid in existing().approverUids)
+                    ))
+                )) ||
+              (incoming().status == 'rejected' &&
+                incoming().decidedAt == request.time &&
+                incoming().approverSignature == null)
+            )
+          )
+        );
+
+      allow delete: if isValidId(docId) && isVerifiedUser() && (
+        isAdmin() ||
+        (existing().creatorUid == request.auth.uid && existing().status == 'draft')
+      );
+
+      // Master Gate subcollection for document attachments
+      match /attachments/{attachmentId} {
+        allow get, list: if isSignedIn() && (
+          isAdmin() ||
+          get(/databases/$(database)/documents/documents/$(docId)).data.creatorUid == request.auth.uid ||
+          get(/databases/$(database)/documents/documents/$(docId)).data.approverUid == request.auth.uid ||
+          ('approverUids' in get(/databases/$(database)/documents/documents/$(docId)).data &&
+            get(/databases/$(database)/documents/documents/$(docId)).data.approverUids is list &&
+            request.auth.uid in get(/databases/$(database)/documents/documents/$(docId)).data.approverUids)
+        );
+
+        allow create: if isValidId(docId) && isValidId(attachmentId) && isVerifiedUser() &&
+          isValidAttachment(incoming()) &&
+          incoming().creatorUid == request.auth.uid &&
+          get(/databases/$(database)/documents/documents/$(docId)).data.creatorUid == request.auth.uid &&
+          get(/databases/$(database)/documents/documents/$(docId)).data.status in ['draft', 'rejected'];
+
+        allow delete: if isValidId(docId) && isValidId(attachmentId) && isVerifiedUser() && (
+          isAdmin() ||
+          (get(/databases/$(database)/documents/documents/$(docId)).data.creatorUid == request.auth.uid &&
+            get(/databases/$(database)/documents/documents/$(docId)).data.status in ['draft', 'rejected'])
+        );
+      }
+    }
+  }
+}

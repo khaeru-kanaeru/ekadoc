@@ -1,0 +1,51 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 142 132" width="142" height="132">
+  <!-- Cyan vertical bar with white circle cutout -->
+  <path
+    fill="#00AEEF"
+    fill-rule="evenodd"
+    d="M 0,0 H 52 V 109 H 0 Z M 28,14.5 A 9.5,9.5 0 1,0 28,33.5 A 9.5,9.5 0 1,0 28,14.5 Z"
+  />
+
+  <!-- Indigo-navy upper curved wedge of K -->
+  <path
+    fill="#3A3D91"
+    d="M 65,17 H 128 L 91,58 C 94,47 89,40 81,32 Z"
+  />
+
+  <!-- Indigo-navy main ribbon K (left triangle + folded arch + right diagonal leg) -->
+  <path
+    fill="#3A3D91"
+    d="M 0,109 L 68,34 L 135,109 H 97 L 59,66 C 52,58 43,58 39,65 C 35,72 39,81 65,109 Z"
+  />
+
+  <!-- Registered trademark symbol -->
+  <g transform="translate(131, 34)">
+    <circle cx="0" cy="0" r="8.5" fill="none" stroke="#231F20" stroke-width="1.2" />
+    <text
+      x="0"
+      y="3.8"
+      text-anchor="middle"
+      font-family="Georgia, 'Times New Roman', serif"
+      font-size="11.5"
+      fill="#231F20"
+    >R</text>
+  </g>
+
+  <!-- Stylized geometric KINENTA wordmark -->
+  <g fill="none" stroke="#231F20" stroke-width="2.1" stroke-linecap="square" stroke-linejoin="miter">
+    <!-- K -->
+    <path d="M 1,120 V 129 M 20,120 L 4,124.5 L 20,129" />
+    <!-- I -->
+    <path d="M 24,120 V 129" />
+    <!-- N -->
+    <path d="M 29,129 V 120 H 46 V 129" />
+    <!-- E -->
+    <path d="M 67,120 H 51 V 129 H 67 M 51,124.5 H 64" />
+    <!-- N -->
+    <path d="M 72,129 V 120 H 89 V 129" />
+    <!-- T -->
+    <path d="M 94,120 H 112 M 103,120 V 129" />
+    <!-- A -->
+    <path d="M 116,129 V 120 H 133 V 129 M 119,124.5 H 133" />
+  </g>
+</svg>

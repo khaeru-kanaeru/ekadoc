@@ -1,0 +1,946 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Generator Dokumen FRM-HRD-003 (Inline Editor)</title>
+    <style>
+        :root {
+            --primary: #2563eb;
+            --primary-hover: #1d4ed8;
+            --danger: #dc2626;
+            --warning: #f59e0b;
+            --success: #10b981;
+            --info: #0ea5e9;
+            --bg-color: #e5e7eb;
+            --paper-bg: #ffffff;
+            --edit-bg: #fffbdd;
+            --edit-border: #fcd34d;
+        }
+        
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            background-image: radial-gradient(#cbd5e1 1px, transparent 1px);
+            background-size: 20px 20px;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            padding: 40px 20px;
+            display: flex;
+            flex-direction: row; 
+            align-items: flex-start;
+            justify-content: center;
+            gap: 40px;
+            min-height: 100vh;
+        }
+
+        .control-panel {
+            background: white;
+            padding: 25px 20px;
+            border-radius: 12px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.05);
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+            width: 280px;
+            flex-shrink: 0;
+            position: sticky;
+            top: 40px;
+            z-index: 100;
+            border: 1px solid #f1f5f9;
+        }
+
+        .panel-header {
+            text-align: center;
+            margin-bottom: 10px;
+            padding-bottom: 15px;
+            border-bottom: 1px dashed #cbd5e1;
+        }
+
+        .btn {
+            padding: 10px 14px;
+            border: none;
+            border-radius: 6px;
+            font-size: 0.95rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            width: 100%;
+        }
+        .btn:hover { transform: translateY(-1px); box-shadow: 0 4px 6px -1px rgba(0,0,0,0.1); }
+        .btn-primary { background-color: var(--primary); color: white; }
+        .btn-primary:hover { background-color: var(--primary-hover); }
+        .btn-success { background-color: var(--success); color: white; }
+        .btn-success:hover { background-color: #059669; }
+        .btn-warning { background-color: var(--warning); color: white; }
+        .btn-warning:hover { background-color: #d97706; }
+        .btn-info { background-color: var(--info); color: white; }
+        .btn-info:hover { background-color: #0284c7; }
+        .btn-danger { background-color: var(--danger); color: white; }
+
+        .workspace {
+            display: flex;
+            flex-direction: column;
+            gap: 40px;
+            width: 210mm;
+            flex-shrink: 0;
+            padding-bottom: 60px;
+        }
+
+        .a4-page {
+            background-color: var(--paper-bg);
+            width: 210mm;
+            height: 297mm; /* Kunci ukuran pasti A4 */
+            padding: 10mm 15mm;
+            box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 8px 10px -6px rgba(0, 0, 0, 0.1);
+            position: relative;
+            font-family: Arial, Helvetica, sans-serif; 
+            font-size: 10pt; 
+            color: black; 
+            line-height: 1.25;
+            border-radius: 4px;
+            display: flex;
+            flex-direction: column; /* Flex container untuk push-to-bottom */
+            overflow: hidden;
+        }
+
+        .btn-delete-page {
+            position: absolute;
+            top: 15px;
+            right: -110px;
+            background: var(--danger);
+            color: white;
+            border: none;
+            padding: 8px 12px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-weight: bold;
+            box-shadow: 0 4px 6px rgba(220, 38, 38, 0.2);
+            transition: 0.2s;
+        }
+        .btn-delete-page:hover { background: #b91c1c; right: -115px; }
+
+        .inline-input, .inline-textarea {
+            background-color: var(--edit-bg);
+            border: 1px dashed var(--edit-border);
+            font-family: inherit;
+            font-size: inherit;
+            color: inherit;
+            padding: 3px 5px;
+            border-radius: 3px;
+            transition: 0.2s;
+            outline: none;
+            width: 100%;
+            max-width: 100%;
+        }
+        .inline-input:focus, .inline-textarea:focus {
+            background-color: white;
+            border: 1px solid var(--primary);
+            box-shadow: 0 0 0 2px rgba(37, 99, 235, 0.2);
+        }
+        .inline-textarea {
+            resize: none;
+            overflow: hidden;
+            line-height: 1.15;
+            white-space: pre-wrap;
+            margin-bottom: 5px;
+        }
+        
+        .autocomplete-wrapper { position: relative; width: 100%; text-align: left; }
+        .autocomplete-list {
+            position: absolute; top: 100%; left: 0; right: 0;
+            background: white; border: 1px solid #cbd5e1;
+            max-height: 200px; overflow-y: auto; z-index: 100;
+            list-style: none; padding: 0; margin: 0;
+            box-shadow: 0 10px 15px -3px rgba(0,0,0,0.1);
+            display: none; border-radius: 4px;
+        }
+        .autocomplete-list li {
+            padding: 8px 10px; cursor: pointer; font-size: 0.9em;
+            border-bottom: 1px solid #f1f5f9; color: #1e293b;
+        }
+        .autocomplete-list li:hover { background-color: #eff6ff; color: var(--primary); font-weight: 600;}
+
+        select.inline-input { cursor: pointer; }
+        
+        .dropdown-template {
+            width: 100%;
+            padding: 6px;
+            margin-bottom: 8px;
+            background-color: #f1f5f9;
+            border: 1px solid #cbd5e1;
+            font-family: inherit;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 0.9em;
+        }
+
+        .header-layout { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 10px;}
+        .logo-area { display: flex; align-items: center; gap: 8px;}
+        .logo-text { font-weight: bold; font-size: 13pt;}
+        .doc-code-box { border: 2px solid black; padding: 3px 15px; font-weight: bold; font-size: 10pt;}
+        
+        .title-area { text-align: center; margin-bottom: 8px;}
+        .main-title { font-weight: bold; font-size: 12pt; margin-bottom: 2px;}
+        
+        .divider-dotted { border-bottom: 1px dotted black; margin: 8px 0; }
+        .divider-solid { border-bottom: 2px solid black; margin: 8px 0; }
+        .divider-double { border-top: 3px double black; margin: 10px 0 6px 0; }
+        
+        .info-table { width: 100%; border-collapse: collapse; }
+        .info-table td { padding: 3px 0; vertical-align: top;}
+        .info-col-1 { width: 110px; }
+        .info-col-2 { width: 10px; }
+        .info-col-3 { width: 280px; } 
+        .info-col-4 { text-align: left; padding-left: 20px; }
+        
+        .section-title { font-weight: bold; text-decoration: underline; margin-bottom: 5px; text-transform: uppercase;}
+        
+        .two-col-layout { display: flex; justify-content: space-between; }
+        .col-half { width: 48%; }
+        .gaji-table { width: 100%; border-collapse: collapse; margin-bottom: 2px;}
+        .gaji-table td { padding: 2px 0; }
+        .gaji-col-1 { width: 100px; }
+        .gaji-col-2 { width: 15px; }
+        .gaji-col-3 { border-bottom: 1px dotted black; }
+        
+        .attachment-area {
+            width: 100%;
+            flex-grow: 1; /* Mengisi seluruh sisa A4 pada halaman lampiran */
+            border: 2px dashed #cbd5e1;
+            padding: 10px;
+            text-align: left;
+            background-color: #f8fafc;
+            position: relative;
+            outline: none;
+        }
+        .attachment-area:focus { border-color: var(--primary); background-color: white;}
+        .attachment-area:empty::before {
+            content: attr(data-placeholder);
+            color: #94a3b8;
+            display: block;
+            margin-top: 30%;
+            text-align: center;
+            font-style: italic;
+            pointer-events: none;
+        }
+        
+        .img-resizable {
+            display: inline-flex;
+            resize: both;
+            overflow: hidden;
+            border: 2px dashed #94a3b8;
+            padding: 2px;
+            background: white;
+            min-width: 100px;
+            min-height: 100px;
+            max-width: 100%;
+        }
+        .img-resizable img {
+            width: 100%;
+            height: 100%;
+            display: block;
+            pointer-events: none; 
+        }
+        .img-resizable:hover { border-color: var(--primary); }
+
+        .modal-overlay {
+            display: none;
+            position: fixed;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background: rgba(15, 23, 42, 0.7);
+            z-index: 999;
+            align-items: center;
+            justify-content: center;
+            backdrop-filter: blur(3px);
+        }
+        .modal-content {
+            background: white;
+            padding: 20px 25px;
+            border-radius: 12px;
+            width: 600px;
+            max-width: 95%;
+            box-shadow: 0 25px 50px -12px rgba(0,0,0,0.25);
+            font-family: inherit;
+            display: flex;
+            flex-direction: column;
+            max-height: 90vh;
+        }
+        .modal-header {
+            display: flex; justify-content: space-between; align-items: center;
+            margin-bottom: 15px; border-bottom: 1px solid #e5e7eb; padding-bottom: 10px;
+        }
+        .form-group { display: flex; gap: 10px; margin-bottom: 15px; }
+        .form-control { flex: 1; padding: 10px; border: 1px solid #d1d5db; border-radius: 6px; font-family: inherit; outline: none;}
+        .form-control:focus { border-color: var(--primary); }
+        
+        .db-table { width: 100%; border-collapse: collapse; margin-top: 10px; font-size: 0.9rem; }
+        .db-table th, .db-table td { border: 1px solid #e5e7eb; padding: 10px 8px; text-align: left; }
+        .db-table th { background-color: #f8fafc; font-weight: 600; position: sticky; top: 0;}
+
+        @media print {
+            .no-print { display: none !important; }
+            @page { size: A4 portrait; margin: 0; } /* Reset margin dari browser */
+            
+            html, body { 
+                background: white !important; 
+                margin: 0 !important; 
+                padding: 0 !important; 
+                display: block !important; /* Matikan flex agar tidak ada gap tersembunyi */
+            }
+            
+            .workspace { 
+                gap: 0 !important; 
+                padding: 0 !important; 
+                margin: 0 !important; 
+                width: 100% !important; 
+                display: block !important; 
+            }
+            
+            .a4-page { 
+                box-shadow: none !important; 
+                padding: 10mm 15mm !important; 
+                margin: 0 !important; 
+                border-radius: 0 !important;
+                page-break-after: always !important; 
+                page-break-inside: avoid !important;
+                width: 210mm !important; 
+                height: 297mm !important;
+                max-height: 297mm !important;
+                border: none !important;
+                overflow: hidden !important; /* KUNCI UTAMA: Potong jika ada tumpahan piksel */
+            }
+            
+            .a4-page:last-child {
+                page-break-after: auto !important;
+            }
+            
+            /* Sapu bersih tampilan input menjadi teks ketik biasa */
+            .inline-input, .inline-textarea {
+                background-color: transparent !important;
+                border: none !important;
+                padding: 0 !important;
+                box-shadow: none !important;
+                -webkit-appearance: none !important; -moz-appearance: none !important; appearance: none !important;
+                color: black !important;
+            }
+            select.inline-input::-ms-expand { display: none; }
+            input::-webkit-input-placeholder, textarea::-webkit-input-placeholder { color: transparent; }
+            
+            /* Sembunyikan garis resize saat di-print */
+            .img-resizable { border: none !important; padding: 0 !important; resize: none !important; }
+            .attachment-area { border: none; background-color: transparent; padding: 0; }
+            .attachment-area:empty::before { display: none; }
+
+            /* Paksa ikon kalender/jam hilang jika tertinggal */
+            input[type="date"]::-webkit-calendar-picker-indicator,
+            input[type="time"]::-webkit-calendar-picker-indicator {
+                display: none !important;
+                -webkit-appearance: none;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="workspace" id="workspace"></div>
+
+    <div class="control-panel no-print">
+        <div class="panel-header">
+            <h3 style="color: var(--primary); font-size: 1.1rem; margin-bottom: 4px;">Generator PMK</h3>
+            <div style="font-size: 0.8rem; color: #64748b;">PT Kinenta Indonesia</div>
+        </div>
+        
+        <button class="btn btn-warning" onclick="openDbModal()" title="Kelola Data MP">
+            📁 Database MP
+        </button>
+        <button class="btn btn-primary" onclick="addPage()" title="Tambah Halaman PMK Baru">
+            📄 + Halaman Form
+        </button>
+        <button class="btn btn-info" onclick="addAttachmentPage()" title="Tambah Halaman Kosong untuk Foto/Lampiran">
+            📎 + Lampiran
+        </button>
+        
+        <div style="border-bottom: 1px dashed #cbd5e1; margin: 10px 0;"></div>
+
+        <button class="btn btn-success" onclick="window.print()" style="padding: 14px;">
+            🖨️ Cetak PDF
+        </button>
+    </div>
+
+    <div id="dbModal" class="modal-overlay no-print">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 style="margin:0; font-size: 1.2rem; color: #1f2937;">Database Manpower (MP)</h2>
+                <button class="btn btn-danger" onclick="closeDbModal()" style="padding: 4px 10px; width: auto;">✕</button>
+            </div>
+            
+            <div class="form-group">
+                <input type="text" id="newNik" class="form-control" placeholder="Ketik NIK...">
+                <input type="text" id="newNama" class="form-control" placeholder="Ketik Nama...">
+                <button class="btn btn-success" style="width: auto;" onclick="addMpToDb()">+ Tambah</button>
+            </div>
+
+            <div style="margin-top:5px; border-top: 1px solid #e5e7eb; padding-top: 15px; margin-bottom: 15px;">
+                <p style="font-size: 0.9rem; font-weight: bold; margin-bottom: 5px; color: #374151;">💡 Smart Paste (Import Masal)</p>
+                <p style="font-size: 0.8rem; color: #6b7280; margin-bottom: 8px;">Copy (Salin) data dari Excel/Notepad dan Paste (Tempel) di kotak bawah ini.</p>
+                <textarea id="bulkMpData" class="form-control" rows="4" placeholder="Contoh Paste:&#10;00606250005   Tio Rifansyah&#10;Budi Santoso  0011223344" style="font-family: monospace; font-size: 12px; background: #f8fafc; resize: vertical;"></textarea>
+                <button class="btn btn-primary" style="margin-top: 8px;" onclick="previewBulkData()">Pratinjau Data (Check)</button>
+            </div>
+
+            <div style="flex: 1; overflow-y: auto; border: 1px solid #e5e7eb; border-radius: 6px;">
+                <table class="db-table" id="mpTable" style="margin-top: 0;">
+                    <thead>
+                        <tr><th>NIK</th><th>Nama Manpower</th><th style="width: 80px; text-align: center;">Aksi</th></tr>
+                    </thead>
+                    <tbody><!-- Terisi via JS --></tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <div id="confirmModal" class="modal-overlay no-print">
+        <div class="modal-content" style="width: 500px;">
+            <div class="modal-header" style="background: var(--warning); padding: 15px; margin: -20px -25px 15px -25px; border-radius: 12px 12px 0 0; color: white;">
+                <h2 style="margin:0; font-size: 1.1rem;">Konfirmasi Data Ditemukan</h2>
+            </div>
+            <p style="font-size: 0.9rem; margin-bottom: 10px;">Berikut adalah data yang berhasil di-deteksi otomatis.</p>
+            <div style="max-height: 300px; overflow-y: auto; border: 1px solid #e5e7eb; border-radius: 6px;">
+                <table class="db-table" id="confirmTable" style="margin-top: 0;">
+                    <thead style="position: sticky; top: 0;"><tr><th>NIK</th><th>Nama</th><th style="width: 70px;">Aksi</th></tr></thead>
+                    <tbody><!-- Terisi via JS --></tbody>
+                </table>
+            </div>
+            <div style="display: flex; gap: 10px; margin-top: 20px; justify-content: flex-end;">
+                <button class="btn btn-danger" style="width: auto;" onclick="closeConfirmModal()">Batal</button>
+                <button class="btn btn-success" style="width: auto;" onclick="saveBulkData()">Simpan Data</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const DB_KEY = 'kinenta_mp_database';
+        let mpDatabase = JSON.parse(localStorage.getItem(DB_KEY)) || [
+            { nik: "00606250005", nama: "Tio Rifansyah" }
+        ];
+        let pendingMpData = [];
+
+        const mutasiKeterangan = {
+            "1": "Nikah / Cerai", "2": "Cuti", "3": "Kelahiran / Kematian", "4": "Perubahan Alamat",
+            "5": "Tambah Pendidikan / Kursus", "6": "Ijin Meninggalkan Pekerjaan", "7": "Penerima Karyawan",
+            "8": "Perubahan Status", "9": "Pindah Jabatan / Pengangkatan / Perubahan jabatan",
+            "10": "Perubahan isi Pekerja", "11": "Perubahan Gaji / Golongan", "12": "Pengunduran diri / Pemutusan Hubungan Kerja",
+            "13": "Lain- lain"
+        };
+
+        const templatesData = {
+            "absen_manual": { ketKanan: "(Lain- lain)", mutasiNo: "13", html: "Dengan ini kami menyampaikan atas nama manpower terlampir diatas mohon untuk di absen manual kan<br>Dikarenakan ID Card ketinggalan" },
+            
+            // PERIHAL KONTRAK
+            "kontrak_perpanjang": { ketKanan: "(Perubahan Status)", mutasiNo: "8", html: "Dengan ini kami menyampaikan atas nama manpower terlampir diatas mohon untuk diperpanjang kontrak ke kontrak selanjutnya.<br><br>Data terlampir" },
+            "kontrak_tidak": { ketKanan: "(Pengunduran diri / Pemutusan Hubungan Kerja)", mutasiNo: "12", html: "Dengan ini kami menyampaikan atas nama manpower terlampir diatas mohon untuk tidak diperpanjang kontrak<br><br>Data terlampir" },
+            "kontrak_magang": { ketKanan: "(Perubahan Status)", mutasiNo: "8", html: "Dengan ini kami menyampaikan atas nama manpower terlampir diatas mohon untuk diperpanjang magang selama 3 bulan<br><br>Data terlampir" },
+            
+            // PERIHAL IZIN/SAKIT (Dengan Input Date/Text)
+            "izin_pribadi": { ketKanan: "(Ijin Meninggalkan Pekerjaan)", mutasiNo: "6", html: `Dengan ini memberitahukan bahwa atas nama manpower tersebut tidak masuk kerja pada tanggal <input type="date" class="inline-input date-masking" style="width: auto;"> dikarenakan alasan <input type="text" class="inline-input" placeholder="contoh: keperluan keluarga..." style="width: 250px;"><br><br>Evidance Terlampir` },
+            "izin_sakit": { ketKanan: "(Lain- lain)", mutasiNo: "13", html: `Dengan ini memberitahukan bahwa atas nama tidak dapat masuk kerja mulai tanggal <input type="date" class="inline-input date-masking" style="width: auto;"> karena sedang sakit.<br><br>Evidance Terlampir` },
+            
+            // PERIHAL REVISI IMPdll
+            "revisi_ganti_hari": { ketKanan: "(Lain- lain)", mutasiNo: "13", html: `Dengan ini memberitahukan bahwa atas nama manpower diatas akan melakukan off ganti hari<br>ON HKW : <input type="date" class="inline-input date-masking" style="width: auto;"><br>OFF HKW : <input type="date" class="inline-input date-masking" style="width: auto;">` },
+            "revisi_meninggalkan_plant": { ketKanan: "(Ijin Meninggalkan Pekerjaan)", mutasiNo: "6", html: `Dengan ini memberitahukan bahwa atas nama manpower diatas akan meninggalkan plant pada :<br>hari/tanggal : <input type="date" class="inline-input date-masking" style="width: auto;">, mulai pukul <input type="time" class="inline-input time-masking" style="width: auto;">, dikarenakan <input type="text" class="inline-input" placeholder="alasan..." style="width: 200px;">.` },
+            "revisi_pulang_sakit": { ketKanan: "(Lain- lain)", mutasiNo: "13", html: `Dengan ini memberitahukan bahwa atas nama manpower diatas akan pulang lebih awal pada :<br>hari/tanggal : <input type="date" class="inline-input date-masking" style="width: auto;">, mulai pukul <input type="time" class="inline-input time-masking" style="width: auto;">, karena sedang sakit.<br><br>Resume pasien terlampir` },
+            
+            // MUTASI SHIFT
+            "mutasi_karyawan": { ketKanan: "(Pindah Jabatan)", mutasiNo: "9", html: `Kami menginformasikan bahwa saudara/i akan dilakukan mutasi dengan skema sebagai berikut<br>Departemen Awal : <input type="text" class="inline-input" style="width: 200px;"><br>Departemen Baru : <input type="text" class="inline-input" style="width: 200px;"><br>Terhitung mulai tanggal : <input type="date" class="inline-input date-masking" style="width: auto;">.` },
+            "setting_shift": { ketKanan: "(Perubahan isi Pekerja)", mutasiNo: "10", html: `Kami menginformasikan bahwa manpower diatas akan dilakukan setting shift dengan skema sebagai berikut<br>Shift Awal : <input type="text" class="inline-input" style="width: 200px;"><br>Shift Baru : <input type="text" class="inline-input" style="width: 200px;"><br>Terhitung mulai tanggal : <input type="date" class="inline-input date-masking" style="width: auto;">.` }
+        };
+
+        function openDbModal() { document.getElementById('dbModal').style.display = 'flex'; renderDbTable(); }
+        function closeDbModal() { document.getElementById('dbModal').style.display = 'none'; }
+        function closeConfirmModal() { document.getElementById('confirmModal').style.display = 'none'; pendingMpData = []; openDbModal();}
+
+        function renderDbTable() {
+            const tbody = document.querySelector('#mpTable tbody');
+            tbody.innerHTML = '';
+            mpDatabase.forEach((mp, index) => {
+                tbody.innerHTML += `<tr><td>${mp.nik}</td><td>${mp.nama}</td><td style="text-align: center;"><button class="btn btn-danger" style="padding: 4px 8px; font-size:11px;" onclick="deleteMp(${index})">Hapus</button></td></tr>`;
+            });
+            updateSemuaDropdownMp();
+        }
+
+        function addMpToDb() {
+            const nik = document.getElementById('newNik').value.trim();
+            const nama = document.getElementById('newNama').value.trim();
+            if(!nik || !nama) return alert("Peringatan: NIK dan Nama harus diisi!");
+            if(mpDatabase.find(mp => mp.nik === nik)) return alert("Peringatan: NIK sudah terdaftar!");
+            mpDatabase.push({ nik, nama });
+            localStorage.setItem(DB_KEY, JSON.stringify(mpDatabase));
+            document.getElementById('newNik').value = ''; document.getElementById('newNama').value = '';
+            renderDbTable();
+        }
+
+        function deleteMp(index) {
+            if(confirm("Hapus manpower ini?")) {
+                mpDatabase.splice(index, 1);
+                localStorage.setItem(DB_KEY, JSON.stringify(mpDatabase));
+                renderDbTable();
+            }
+        }
+
+        function previewBulkData() {
+            const text = document.getElementById('bulkMpData').value.trim();
+            if(!text) return;
+            const lines = text.split('\n');
+            pendingMpData = [];
+            
+            lines.forEach(line => {
+                line = line.trim();
+                if(!line) return;
+                
+                let parts = line.split('\t');
+                if(parts.length >= 2) {
+                    const isNik0 = /^\d+$/.test(parts[0].replace(/\s/g,''));
+                    const isNik1 = /^\d+$/.test(parts[1].replace(/\s/g,''));
+                    if (isNik0) pendingMpData.push({ nik: parts[0].trim().replace(/\s/g,''), nama: parts[1].trim() });
+                    else if (isNik1) pendingMpData.push({ nik: parts[1].trim().replace(/\s/g,''), nama: parts[0].trim() });
+                } else {
+                    const matchNikFirst = line.match(/^(\d{5,})\s+(.+)$/);
+                    const matchNameFirst = line.match(/^(.+?)\s+(\d{5,})$/);
+                    if (matchNikFirst) pendingMpData.push({ nik: matchNikFirst[1].trim(), nama: matchNikFirst[2].trim() });
+                    else if (matchNameFirst) pendingMpData.push({ nik: matchNameFirst[2].trim(), nama: matchNameFirst[1].trim() });
+                }
+            });
+            
+            if (pendingMpData.length === 0) {
+                alert("Tidak dapat mendeteksi format yang valid.\nPastikan format data: [NIK] [Spasi/Tab] [Nama] atau sebaliknya.\n(NIK harus berupa angka minimal 5 digit).");
+                return;
+            }
+            renderConfirmTable();
+            document.getElementById('dbModal').style.display = 'none';
+            document.getElementById('confirmModal').style.display = 'flex';
+        }
+
+        function renderConfirmTable() {
+            const tbody = document.querySelector('#confirmTable tbody');
+            tbody.innerHTML = '';
+            pendingMpData.forEach((item, index) => {
+                tbody.innerHTML += `<tr><td>${item.nik}</td><td>${item.nama}</td><td style="text-align: center;"><button class="btn btn-danger" style="padding: 2px 6px; font-size:11px;" onclick="removePending(${index})">Hapus</button></td></tr>`;
+            });
+        }
+        function removePending(index) {
+            pendingMpData.splice(index, 1);
+            if (pendingMpData.length === 0) { closeConfirmModal(); return; }
+            renderConfirmTable();
+        }
+        function saveBulkData() {
+            let added = 0;
+            pendingMpData.forEach(item => {
+                if(!mpDatabase.find(mp => mp.nik === item.nik)) { mpDatabase.push(item); added++; }
+            });
+            localStorage.setItem(DB_KEY, JSON.stringify(mpDatabase));
+            document.getElementById('bulkMpData').value = '';
+            closeConfirmModal();
+            renderDbTable();
+        }
+
+        function updateSemuaDropdownMp() {
+            const lists = document.querySelectorAll('.autocomplete-list');
+            lists.forEach(list => {
+                let options = `<li onmousedown="selectMp(this, 'manual', '')">-- Tulis Manual Saja --</li>`;
+                mpDatabase.forEach(mp => { options += `<li onmousedown="selectMp(this, '${mp.nik}', '${mp.nama}')">${mp.nama}</li>`; });
+                list.innerHTML = options;
+            });
+        }
+
+        function showAutocomplete(input) {
+            input.nextElementSibling.style.display = 'block';
+            filterAutocomplete(input);
+        }
+        function hideAutocomplete(input) {
+            setTimeout(() => { input.nextElementSibling.style.display = 'none'; }, 150);
+        }
+        function filterAutocomplete(input) {
+            const filter = input.value.toLowerCase();
+            const items = input.nextElementSibling.querySelectorAll('li');
+            items.forEach(item => {
+                if(item.textContent.toLowerCase().includes(filter)) item.style.display = 'block';
+                else item.style.display = 'none';
+            });
+            
+            const exactMatch = mpDatabase.find(mp => mp.nama.toLowerCase() === filter);
+            const page = input.closest('.a4-page');
+            const inputNik = page.querySelector('.input-nik');
+            if(exactMatch) {
+                inputNik.value = exactMatch.nik; inputNik.readOnly = true;
+            } else {
+                inputNik.readOnly = false;
+            }
+        }
+        function selectMp(liElement, nik, nama) {
+            const wrapper = liElement.closest('.autocomplete-wrapper');
+            const input = wrapper.querySelector('.input-nama-search');
+            const page = wrapper.closest('.a4-page');
+            const inputNik = page.querySelector('.input-nik');
+            if(nik === 'manual') {
+                input.value = ""; input.focus(); inputNik.value = ""; inputNik.readOnly = false;
+            } else {
+                input.value = nama; inputNik.value = nik; inputNik.readOnly = true;
+            }
+            liElement.parentElement.style.display = 'none';
+        }
+
+        function getTodayISO() {
+            const date = new Date();
+            const yyyy = date.getFullYear();
+            const mm = String(date.getMonth() + 1).padStart(2, '0');
+            const dd = String(date.getDate()).padStart(2, '0');
+            return `${yyyy}-${mm}-${dd}`;
+        }
+
+        function handleMutasiNoChange(sel, forcedText = null) {
+            const page = sel.closest('.a4-page');
+            const ketContainer = page.querySelector('.ket-kanan-container');
+            const val = sel.value;
+            const textBase = mutasiKeterangan[val];
+
+            if (textBase) {
+                if (textBase.includes('/')) {
+                    const parts = textBase.split('/').map(t => t.trim());
+                    let options = parts.map(p => {
+                        const targetText = `(${p})`;
+                        return `<option value="${targetText}" ${forcedText === targetText ? 'selected' : ''}>${targetText}</option>`;
+                    }).join('');
+                    ketContainer.innerHTML = `<select class="inline-input select-ket-kanan" style="width: 100%; text-align: center;">${options}</select>`;
+                } else {
+                    ketContainer.innerHTML = `<input type="text" class="inline-input input-ket-kanan" value="(${textBase})" style="width: 100%; text-align: center;" readonly tabindex="-1">`;
+                }
+            }
+        }
+
+        function handleTemplateChange(selectElement) {
+            const page = selectElement.closest('.a4-page');
+            const uraianContainer = page.querySelector('.uraian-container');
+            const selectMutasiNo = page.querySelector('.select-no-mutasi');
+            const val = selectElement.value;
+            
+            if (templatesData[val]) {
+                uraianContainer.innerHTML = templatesData[val].html;
+                selectMutasiNo.value = templatesData[val].mutasiNo;
+                handleMutasiNoChange(selectMutasiNo, templatesData[val].ketKanan); 
+            } else if (val === 'custom') {
+                uraianContainer.innerHTML = '<textarea class="inline-textarea" style="width: 100%; min-height: 60px;" placeholder="Ketik uraian manual di sini..."></textarea>';
+            }
+        }
+
+        let pageCount = 0;
+
+        function addPage() {
+            pageCount++;
+            const workspace = document.getElementById('workspace');
+            const pageDiv = document.createElement('div');
+            pageDiv.className = 'a4-page';
+            pageDiv.id = 'page-' + pageCount;
+            
+            const todayISO = getTodayISO();
+            let optionsMutasi = '';
+            for (let i = 1; i <= 13; i++) { optionsMutasi += `<option value="${i}" ${i === 13 ? 'selected' : ''}>${i}</option>`; }
+
+            // Menggunakan struktur FLEXBOX
+            pageDiv.innerHTML = `
+                <button class="btn-delete-page no-print" onclick="this.closest('.a4-page').remove()">✕ Hapus</button>
+                
+                <!-- BLOK ATAS -->
+                <div class="top-section">
+                    <div class="header-layout">
+                        <div class="logo-area">
+                            <img src="logo.png" alt="Logo Kinenta" style="width: 65px; height: auto; margin-right: 8px;" onerror="this.src='https://placehold.co/100x40/ffffff/2563eb?text=LOGO'">
+                            <div class="logo-text">PT Kinenta Indonesia</div>
+                        </div>
+                        <div class="doc-code-box">FRM-HRD-003 REV. 01</div>
+                    </div>
+                    
+                    <div class="title-area">
+                        <div class="main-title">PEMBERITAHUAN MUTASI KARYAWAN</div>
+                        <div>NO. ........................................................................</div>
+                    </div>
+                    
+                    <div class="divider-dotted"></div>
+                    
+                    <table class="info-table">
+                        <tr>
+                            <td class="info-col-1">Departemen</td>
+                            <td class="info-col-2">:</td>
+                            <td class="info-col-3"><input type="text" class="inline-input" value="Produksi Export"></td>
+                            <td class="info-col-4"></td>
+                        </tr>
+                        <tr>
+                            <td>Atas Nama</td>
+                            <td>:</td>
+                            <td class="info-col-3">
+                                <div class="autocomplete-wrapper">
+                                    <input type="text" class="inline-input input-nama-search" placeholder="Cari / Ketik Nama MP..." onfocus="showAutocomplete(this)" onblur="hideAutocomplete(this)" oninput="filterAutocomplete(this)">
+                                    <ul class="autocomplete-list no-print">
+                                        <li onmousedown="selectMp(this, 'manual', '')">-- Tulis Manual Saja --</li>
+                                        ${mpDatabase.map(mp => `<li onmousedown="selectMp(this, '${mp.nik}', '${mp.nama}')">${mp.nama}</li>`).join('')}
+                                    </ul>
+                                </div>
+                            </td>
+                            <!-- Kolom NIK dan Keterangan Centered -->
+                            <td class="info-col-4" rowspan="2" style="text-align: center; padding-left: 20px; vertical-align: top;">
+                                <div style="display: flex; flex-direction: column; align-items: center; justify-content: flex-start; gap: 8px; margin-top: 2px;">
+                                    <div style="display: flex; align-items: center; justify-content: center;">
+                                        <span style="white-space: nowrap; margin-right: 5px;">NIK :</span>
+                                        <input type="text" class="inline-input input-nik" placeholder="Otomatis..." style="width: 140px; text-align: center;" readonly tabindex="-1">
+                                    </div>
+                                    <div class="ket-kanan-container" style="width: 180px;">
+                                        <input type="text" class="inline-input input-ket-kanan" value="(Lain- lain)" style="width: 100%; text-align: center;" readonly tabindex="-1">
+                                    </div>
+                                </div>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td>Terjadi Mutasi No.</td>
+                            <td>:</td>
+                            <td class="info-col-3">
+                                <select class="inline-input select-no-mutasi" onchange="handleMutasiNoChange(this)" style="width: 60px;">
+                                    ${optionsMutasi}
+                                </select>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td>Pada Tanggal</td>
+                            <td>:</td>
+                            <td class="info-col-3"><input type="date" class="inline-input date-masking" value="${todayISO}" style="width: auto;"></td>
+                            <td class="info-col-4"></td>
+                        </tr>
+                    </table>
+                    
+                    <div class="divider-solid" style="margin-top:2px;"></div>
+                    
+                    <div class="section-title">URAIAN :</div>
+                    
+                    <select class="dropdown-template no-print" onchange="handleTemplateChange(this)">
+                        <option value="" disabled selected>-- Pilih Template Redaksi Uraian (Pilihan Cepat) --</option>
+                        <optgroup label="Default">
+                            <option value="absen_manual">Lupa ID Card (Absen Manual)</option>
+                        </optgroup>
+                        <optgroup label="Perihal Kontrak">
+                            <option value="kontrak_perpanjang">Perpanjang Kontrak Selanjutnya</option>
+                            <option value="kontrak_tidak">Tidak Diperpanjang Kontrak</option>
+                            <option value="kontrak_magang">Perpanjang Magang (3 Bulan)</option>
+                        </optgroup>
+                        <optgroup label="Perihal Izin / Sakit (Staff Up)">
+                            <option value="izin_pribadi">Izin Keperluan Pribadi</option>
+                            <option value="izin_sakit">Sakit</option>
+                        </optgroup>
+                        <optgroup label="Perihal Revisi / IMP / Pulang">
+                            <option value="revisi_ganti_hari">Off Ganti Hari</option>
+                            <option value="revisi_meninggalkan_plant">Izin Meninggalkan Plant</option>
+                            <option value="revisi_pulang_sakit">Izin Pulang (Sakit)</option>
+                        </optgroup>
+                        <optgroup label="Mutasi & Setting Shift">
+                            <option value="mutasi_karyawan">Mutasi Karyawan</option>
+                            <option value="setting_shift">Setting Shift</option>
+                        </optgroup>
+                        <option value="custom">-- Kosongkan (Tulis Manual) --</option>
+                    </select>
+                    
+                    <div class="uraian-container" style="min-height: 60px; line-height: 1.15; font-family: inherit;">
+                        ${templatesData["absen_manual"].html}
+                    </div>
+                    
+                    <div style="margin-top: 10px; margin-bottom: 5px;">Atas perhatian dan kerja samanya kami ucapkan terima kasih</div>
+                </div> <!-- End Top Section -->
+
+                <!-- THE SPACER: Mengisi sisa ruang kosong dan menekan semua blok di bawahnya agar mentok ke bawah -->
+                <div style="flex-grow: 1;"></div>
+
+                <!-- BLOK BAWAH -->
+                <div class="bottom-section">
+                    <!-- Tanda Tangan Pemohon -->
+                    <div style="display: flex; justify-content: space-between; align-items: flex-end; margin-top: 10px;">
+                        <div></div>
+                        <div style="display: flex; flex-direction: column; align-items: center; width: 230px; margin-right: 40px;">
+                            <div style="display: flex; justify-content: center; align-items: center; gap: 5px; margin-bottom: 70px; width: 100%;">
+                                <span>Purwakarta,</span>
+                                <input type="date" class="inline-input date-masking" value="${todayISO}" style="width: auto;">
+                            </div>
+                            <input type="text" class="inline-input" placeholder="Ketik Nama Pemohon..." style="text-align: center; width: 100%; font-weight: bold;">
+                        </div>
+                    </div>
+                    
+                    <div class="divider-solid" style="margin-top: 10px;"></div>
+                    
+                    <!-- Kolom Gaji -->
+                    <div style="font-weight: bold; margin-bottom: 3px;">KOLOM KHUSUS UNTUK USULAN GAJI</div>
+                    <div class="two-col-layout">
+                        <div class="col-half">
+                            <div style="text-align: center; text-decoration: underline; font-weight: bold; margin-bottom: 2px;">LAMA</div>
+                            <table class="gaji-table">
+                                <tr><td class="gaji-col-1">Tanggal Masuk</td><td class="gaji-col-2">:</td><td class="gaji-col-3"><input type="text" class="inline-input"></td></tr>
+                                <tr><td>Jabatan</td><td>:</td><td class="gaji-col-3"><input type="text" class="inline-input"></td></tr>
+                                <tr><td>Golongan</td><td>:</td><td class="gaji-col-3"><input type="text" class="inline-input"></td></tr>
+                                <tr><td>Gaji Sekarang</td><td>:</td><td class="gaji-col-3"><input type="text" class="inline-input"></td></tr>
+                            </table>
+                        </div>
+                        <div class="col-half">
+                            <div style="text-align: center; text-decoration: underline; font-weight: bold; margin-bottom: 2px;">BARU</div>
+                            <table class="gaji-table">
+                                <tr><td class="gaji-col-1">Mulai Tanggal</td><td class="gaji-col-2">:</td><td class="gaji-col-3"><input type="text" class="inline-input"></td></tr>
+                                <tr><td>Jabatan</td><td>:</td><td class="gaji-col-3"><input type="text" class="inline-input"></td></tr>
+                                <tr><td>Golongan</td><td>:</td><td class="gaji-col-3"><input type="text" class="inline-input"></td></tr>
+                                <tr><td>Usulan Gaji</td><td>:</td><td class="gaji-col-3"><input type="text" class="inline-input"></td></tr>
+                            </table>
+                        </div>
+                    </div>
+                    
+                    <div class="divider-solid" style="margin-top: 8px;"></div>
+                    
+                    <!-- Disposisi -->
+                    <div class="section-title" style="margin-bottom: 75px;">DISPOSISI / PERSETUJUAN :</div>
+                    <div style="display: flex; justify-content: space-between; margin-bottom: 10px;">
+                        <div style="text-align: center; width: 30%;">(.............................................)</div>
+                        <div style="text-align: center; width: 30%;">(.............................................)</div>
+                        <div style="text-align: center; width: 30%;">(.............................................)</div>
+                    </div>
+                    
+                    <div class="divider-solid" style="margin-top: 10px;"></div>
+                    
+                    <!-- HRD -->
+                    <div class="section-title" style="margin-bottom: 15px;">Catatan dari HRD</div>
+                    <div style="display: flex; justify-content: space-between; margin-top: 10px;">
+                        <div></div>
+                        <div style="width: 250px; margin-right: 40px;">
+                            <div style="display: flex; gap: 5px;">
+                                <span>Purwakarta,</span>
+                                <span style="border-bottom: 1px dotted black; flex: 1;"></span>
+                            </div>
+                            <div style="text-align: center; margin-top: 75px;">(.............................................)</div>
+                        </div>
+                    </div>
+                    
+                    <div class="divider-double"></div>
+                    
+                    <!-- Keterangan -->
+                    <div class="section-title" style="margin-bottom:0px;">KETERANGAN :</div>
+                    <div class="two-col-layout" style="font-size: 8pt;">
+                        <div class="col-half">
+                            <div style="margin-bottom: 2px; text-transform: uppercase;">MUTASI (YANG DILAKUKAN KARYAWAN)</div>
+                            <ol style="margin: 0; padding-left: 15px;">
+                                <li>Nikah / Cerai</li> <li>Cuti</li> <li>Kelahiran / Kematian</li>
+                                <li>Perubahan Alamat</li> <li>Tambah Pendidikan / Kursus</li> <li>Ijin Meninggalkan Pekerjaan</li>
+                            </ol>
+                        </div>
+                        <div class="col-half">
+                            <div style="margin-bottom: 2px; text-transform: uppercase;">MUTASI (YANG DILAKUKAN PIMPINAN )</div>
+                            <ol start="7" style="margin: 0; padding-left: 15px;">
+                                <li>Penerima Karyawan</li> <li>Perubahan Status</li> <li>Pindah Jabatan / Pengangkatan / Perubahan jabatan</li>
+                                <li>Perubahan isi Pekerja</li> <li>Perubahan Gaji / Golongan</li> <li>Pengunduran diri / Pemutusan Hubungan Kerja</li>
+                                <li>Lain- lain</li>
+                            </ol>
+                        </div>
+                    </div>
+                </div> <!-- End Bottom Section -->
+            `;
+            
+            workspace.appendChild(pageDiv);
+        }
+
+        function addAttachmentPage() {
+            pageCount++;
+            const workspace = document.getElementById('workspace');
+            const pageDiv = document.createElement('div');
+            pageDiv.className = 'a4-page';
+            pageDiv.id = 'page-' + pageCount;
+            
+            pageDiv.innerHTML = `
+                <button class="btn-delete-page no-print" onclick="this.closest('.a4-page').remove()">✕ Hapus</button>
+                <div class="attachment-area" contenteditable="true" data-placeholder="📄 Klik di sini, lalu tekan Ctrl+V (atau Paste) untuk menempelkan foto/gambar bukti. Arahkan mouse ke sudut Kanan Bawah gambar untuk menarik/memperbesar ukurannya (Garis resize otomatis hilang saat dicetak)."></div>
+            `;
+            workspace.appendChild(pageDiv);
+        }
+
+        document.addEventListener('paste', function(e) {
+            const area = e.target.closest('.attachment-area');
+            if (area) {
+                setTimeout(() => {
+                    const imgs = area.querySelectorAll('img:not(.wrapped)');
+                    imgs.forEach(img => {
+                        img.classList.add('wrapped');
+                        const wrapper = document.createElement('div');
+                        wrapper.className = 'img-resizable';
+                        
+                        const startWidth = img.naturalWidth > 0 ? Math.min(img.naturalWidth, 600) : 400;
+                        wrapper.style.width = startWidth + 'px';
+                        wrapper.style.height = 'auto'; 
+                        
+                        img.parentNode.insertBefore(wrapper, img);
+                        wrapper.appendChild(img);
+                    });
+                }, 100);
+            }
+        });
+
+        window.addEventListener("beforeprint", function() {
+            const months = ['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'];
+            
+            // Masking Tanggal
+            document.querySelectorAll('.date-masking').forEach(el => {
+                const span = document.createElement('span');
+                span.className = 'print-temp-span';
+                span.style.display = 'inline-block';
+                span.style.fontFamily = 'inherit';
+                span.style.fontSize = 'inherit';
+                
+                if (el.value) {
+                    const parts = el.value.split('-'); 
+                    const day = parseInt(parts[2], 10);
+                    const month = months[parseInt(parts[1], 10) - 1];
+                    const year = parts[0];
+                    span.innerText = `${day} ${month} ${year}`; 
+                } else {
+                    span.innerText = '............';
+                }
+                
+                el.setAttribute('data-display', el.style.display);
+                el.style.display = 'none';
+                el.parentNode.insertBefore(span, el);
+            });
+
+            // Masking Jam (Time)
+            document.querySelectorAll('.time-masking').forEach(el => {
+                const span = document.createElement('span');
+                span.className = 'print-temp-span';
+                span.style.display = 'inline-block';
+                span.style.fontFamily = 'inherit';
+                span.style.fontSize = 'inherit';
+                
+                span.innerText = el.value ? el.value : '......';
+                
+                el.setAttribute('data-display', el.style.display);
+                el.style.display = 'none';
+                el.parentNode.insertBefore(span, el);
+            });
+        });
+
+        window.addEventListener("afterprint", function() {
+            document.querySelectorAll('.print-temp-span').forEach(el => el.remove());
+            document.querySelectorAll('.date-masking, .time-masking').forEach(el => {
+                el.style.display = el.getAttribute('data-display') || '';
+            });
+        });
+
+        window.onload = function() {
+            addPage();
+        }
+    </script>
+</body>
+</html>
