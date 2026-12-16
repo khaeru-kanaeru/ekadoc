@@ -6,7 +6,6 @@ import {
   DocumentAttachmentItem,
   DocumentModuleId,
   DocumentPayload,
-  KaizenPayload,
   LemburPayload,
   Manpower,
   PmkPayload,
@@ -14,7 +13,6 @@ import {
 import { AttachmentPage } from './AttachmentPage';
 import { CutiFormPage } from './CutiFormPage';
 import { FormPage } from './FormPage';
-import { KaizenFormPage } from './KaizenFormPage';
 import { LemburFormPage } from './LemburFormPage';
 
 export interface PrintableDocumentBundle {
@@ -112,23 +110,6 @@ export const DocumentSheetStack: React.FC<DocumentSheetStackProps> = ({
             editable && onChangePayload
               ? (updater) =>
                   onChangePayload((prev) => updater(prev as LemburPayload))
-              : undefined
-          }
-          hidePageBar
-        />
-      )}
-
-      {bundle.docType === 'kaizen' && (
-        <KaizenFormPage
-          pageNumber={1}
-          payload={bundle.payload as KaizenPayload}
-          mpDatabase={mpDatabase}
-          customLogo={customLogo}
-          onLogoUpload={onLogoUpload}
-          onChangePayload={
-            editable && onChangePayload
-              ? (updater) =>
-                  onChangePayload((prev) => updater(prev as KaizenPayload))
               : undefined
           }
           hidePageBar

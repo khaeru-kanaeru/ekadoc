@@ -11,7 +11,6 @@ import {
   FileEdit,
   FileText,
   ImagePlus,
-  Lightbulb,
   Menu,
   RotateCcw,
   Upload,
@@ -30,7 +29,6 @@ import { DB_KEY, DEFAULT_MP_DATABASE, LOGO_KEY } from './data/templates';
 import {
   buildDocumentMetaSummary,
   createDefaultCutiPayload,
-  createDefaultKaizenPayload,
   createDefaultLemburPayload,
   createDefaultPayloadByDocType,
   createDefaultPmkPayload,
@@ -71,8 +69,6 @@ function getModuleIcon(id: DocumentModuleId) {
       return CalendarDays;
     case 'lembur':
       return Clock;
-    case 'kaizen':
-      return Lightbulb;
   }
 }
 
@@ -88,7 +84,6 @@ export function App() {
     pmk: createDefaultPmkPayload(),
     cuti: createDefaultCutiPayload(),
     lembur: createDefaultLemburPayload(),
-    kaizen: createDefaultKaizenPayload(),
   }));
 
   const [attachmentsByDoc, setAttachmentsByDoc] = useState<
@@ -97,7 +92,6 @@ export function App() {
     pmk: [],
     cuti: [],
     lembur: [],
-    kaizen: [],
   });
 
   // Master MP & Logo

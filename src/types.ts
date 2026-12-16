@@ -24,12 +24,8 @@ export interface TemplateConfig {
   mutasiNo: string;
 }
 
-export type DocumentModuleId = 'pmk' | 'cuti' | 'lembur' | 'kaizen';
-export type DocumentCode =
-  | 'FRM-HRD-003'
-  | 'FRM-HRD-012'
-  | 'FRM-OPS-004'
-  | 'FRM-KZN-001';
+export type DocumentModuleId = 'pmk' | 'cuti' | 'lembur';
+export type DocumentCode = 'FRM-HRD-003' | 'FRM-HRD-012' | 'FRM-OPS-004';
 
 export type WorkspaceEditMode = 'form' | 'inline';
 
@@ -151,47 +147,7 @@ export interface LemburPayload {
   totalNominalRp: string;
 }
 
-export interface KaizenClassification {
-  quality: boolean;
-  cost: boolean;
-  delivery: boolean;
-  safety: boolean;
-}
-
-export interface KaizenPayload {
-  registrationNo: string;
-  title: string;
-  startDate: string;
-  finishDate: string;
-  projectArea: string;
-  period: string;
-  commentPlantManager: string;
-  commentJudges: string;
-  nama: string;
-  nik: string;
-  department: string;
-  section: string;
-  classification: KaizenClassification;
-  beforeImageDataUrl: string;
-  beforeDescription: string;
-  afterImageDataUrl: string;
-  afterDescription: string;
-  benchmarkQuantitative: string;
-  benchmarkQualitative: string;
-  benefitQuantitative: string;
-  benefitQualitative: string;
-  creatorInitial: string;
-  superiorInitial: string;
-  deptHeadInitial: string;
-  plantManagerInitial: string;
-  ratingIdea: string;
-}
-
-export type DocumentPayload =
-  | PmkPayload
-  | CutiPayload
-  | LemburPayload
-  | KaizenPayload;
+export type DocumentPayload = PmkPayload | CutiPayload | LemburPayload;
 
 export interface DocumentAttachmentItem {
   id: string;

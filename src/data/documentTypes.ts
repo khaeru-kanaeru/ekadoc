@@ -51,16 +51,4 @@ export const DOCUMENT_TYPES: DocumentTypeItem[] = [
     status: 'ready',
     orientation: 'landscape',
   },
-  {
-    id: 'kaizen',
-    code: 'FRM-KZN-001',
-    revision: 'REV. 01',
-    name: 'Kaizen One Sheet',
-    shortName: 'Kaizen One Sheet',
-    category: 'Continuous Improvement',
-    description:
-      'Lembar usulan perbaikan Kaizen (Before/After, Benchmark Data, Benefit, dan Rating Idea) format A4 Landscape.',
-    status: 'ready',
-    orientation: 'landscape',
-  },
 ];

@@ -445,12 +445,12 @@ export const FormPage: React.FC<FormPageProps> = ({
                   <input
                     type="text"
                     className="inline-input no-print text-left"
-                    placeholder="Ketik Departemen..."
+                    placeholder="Produksi Export"
                     value={payload.departemen}
                     onChange={(e) => updateField('departemen', e.target.value)}
                   />
                   <span className="print-only text-left">
-                    {payload.departemen}
+                    {payload.departemen || 'Produksi Export'}
                   </span>
                 </td>
                 <td className="info-col-4" />
@@ -542,17 +542,29 @@ export const FormPage: React.FC<FormPageProps> = ({
                 <td>Terjadi Mutasi No.</td>
                 <td>:</td>
                 <td className="info-col-3 text-left">
-                  <select
-                    value={payload.mutasiNo}
-                    onChange={(e) => handleMutasiNoChange(e.target.value)}
-                    className="inline-input no-print w-full text-left"
-                  >
-                    {MUTASI_NUMBER_OPTIONS.map((opt) => (
-                      <option key={opt.value} value={opt.value}>
-                        {opt.label}
-                      </option>
-                    ))}
-                  </select>
+                  <div className="no-print relative inline-flex items-center justify-between inline-input !w-[60px] cursor-pointer">
+                    <span className="pointer-events-none select-none">
+                      {payload.mutasiNo}
+                    </span>
+                    <span
+                      aria-hidden="true"
+                      className="pointer-events-none text-[7pt] text-slate-500 ml-1"
+                    >
+                      ▾
+                    </span>
+                    <select
+                      aria-label="Terjadi Mutasi No."
+                      value={payload.mutasiNo}
+                      onChange={(e) => handleMutasiNoChange(e.target.value)}
+                      className="absolute inset-0 w-full h-full opacity-0 cursor-pointer"
+                    >
+                      {MUTASI_NUMBER_OPTIONS.map((opt) => (
+                        <option key={opt.value} value={opt.value}>
+                          {opt.label}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
                   <span className="print-only text-left">{payload.mutasiNo}</span>
                 </td>
               </tr>

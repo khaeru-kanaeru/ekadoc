@@ -3,7 +3,6 @@ import {
   CutiPayload,
   DocumentModuleId,
   DocumentPayload,
-  KaizenPayload,
   LemburPayload,
   LemburRowItem,
   PmkPayload,
@@ -28,7 +27,7 @@ export function createEmptyLemburRow(): LemburRowItem {
 export function createDefaultPmkPayload(): PmkPayload {
   const today = getTodayISO();
   return {
-    departemen: '',
+    departemen: 'Produksi Export',
     nama: '',
     nik: '',
     mutasiNo: '13',
@@ -136,43 +135,6 @@ export function createDefaultLemburPayload(): LemburPayload {
   };
 }
 
-export function createDefaultKaizenPayload(): KaizenPayload {
-  const today = getTodayISO();
-  return {
-    registrationNo: '',
-    title: '',
-    startDate: today,
-    finishDate: today,
-    projectArea: '',
-    period: '',
-    commentPlantManager: '',
-    commentJudges: '',
-    nama: '',
-    nik: '',
-    department: '',
-    section: '',
-    classification: {
-      quality: false,
-      cost: false,
-      delivery: false,
-      safety: false,
-    },
-    beforeImageDataUrl: '',
-    beforeDescription: '',
-    afterImageDataUrl: '',
-    afterDescription: '',
-    benchmarkQuantitative: '',
-    benchmarkQualitative: '',
-    benefitQuantitative: '',
-    benefitQualitative: '',
-    creatorInitial: '',
-    superiorInitial: '',
-    deptHeadInitial: '',
-    plantManagerInitial: '',
-    ratingIdea: '',
-  };
-}
-
 export function createDefaultPayloadByDocType(
   docType: DocumentModuleId
 ): DocumentPayload {
@@ -183,8 +145,6 @@ export function createDefaultPayloadByDocType(
       return createDefaultCutiPayload();
     case 'lembur':
       return createDefaultLemburPayload();
-    case 'kaizen':
-      return createDefaultKaizenPayload();
   }
 }
 
@@ -209,20 +169,12 @@ export function buildDocumentMetaSummary(
       subtitle: `${c.bagianDept || 'Bagian'} · ${days}`,
     };
   }
-  if (docType === 'lembur') {
-    const l = payload as LemburPayload;
-    const activeCount = l.rows.filter(
-      (r) => r.nama.trim() || r.nik.trim()
-    ).length;
-    return {
-      title: `SPKL — ${l.sectionLine || 'Section'}`,
-      subtitle: `${l.shiftGroup || 'Shift'} · ${activeCount} manpower`,
-    };
-  }
-  const k = payload as KaizenPayload;
-  const titlePart = k.title.trim() || 'Kaizen One Sheet';
+  const l = payload as LemburPayload;
+  const activeCount = l.rows.filter(
+    (r) => r.nama.trim() || r.nik.trim()
+  ).length;
   return {
-    title: `Kaizen — ${titlePart}`,
-    subtitle: `${k.nama || 'Creator'} · ${k.projectArea || k.department || 'Improvement'}`,
+    title: `SPKL — ${l.sectionLine || 'Section'}`,
+    subtitle: `${l.shiftGroup || 'Shift'} · ${activeCount} manpower`,
   };
 }
