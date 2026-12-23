@@ -12,8 +12,10 @@ import {
   FileText,
   ImagePlus,
   Menu,
+  Monitor,
   RotateCcw,
   Upload,
+  Wrench,
   X,
 } from 'lucide-react';
 import { DatabaseModal } from './components/DatabaseModal';
@@ -32,6 +34,8 @@ import {
   createDefaultLemburPayload,
   createDefaultPayloadByDocType,
   createDefaultPmkPayload,
+  createDefaultPpamPayload,
+  createDefaultPpkPayload,
 } from './services/documentDefaults';
 import { fetchManpowerFromGoogleSheet } from './services/googleSheetMp';
 import { compressImageFile } from './services/imageUtils';
@@ -69,6 +73,10 @@ function getModuleIcon(id: DocumentModuleId) {
       return CalendarDays;
     case 'lembur':
       return Clock;
+    case 'ppam':
+      return Wrench;
+    case 'ppk':
+      return Monitor;
   }
 }
 
@@ -84,6 +92,8 @@ export function App() {
     pmk: createDefaultPmkPayload(),
     cuti: createDefaultCutiPayload(),
     lembur: createDefaultLemburPayload(),
+    ppam: createDefaultPpamPayload(),
+    ppk: createDefaultPpkPayload(),
   }));
 
   const [attachmentsByDoc, setAttachmentsByDoc] = useState<
@@ -92,6 +102,8 @@ export function App() {
     pmk: [],
     cuti: [],
     lembur: [],
+    ppam: [],
+    ppk: [],
   });
 
   // Master MP & Logo

@@ -24,8 +24,13 @@ export interface TemplateConfig {
   mutasiNo: string;
 }
 
-export type DocumentModuleId = 'pmk' | 'cuti' | 'lembur';
-export type DocumentCode = 'FRM-HRD-003' | 'FRM-HRD-012' | 'FRM-OPS-004';
+export type DocumentModuleId = 'pmk' | 'cuti' | 'lembur' | 'ppam' | 'ppk';
+export type DocumentCode =
+  | 'FRM-HRD-003'
+  | 'FRM-HRD-012'
+  | 'FRM-OPS-004'
+  | 'FRM-EXP-PRD-019'
+  | 'FRM-MIT-012-00';
 
 export type WorkspaceEditMode = 'form' | 'inline';
 
@@ -147,7 +152,82 @@ export interface LemburPayload {
   totalNominalRp: string;
 }
 
-export type DocumentPayload = PmkPayload | CutiPayload | LemburPayload;
+export interface PpamPayload {
+  namaAlatMesin: string;
+  noSeriAlatMesin: string;
+  noBeiAlatMesin: string;
+  bagianLineShift: string;
+  dibuatOleh: string;
+  tanggal: string;
+  jam: string;
+  noDok: string;
+  diketahuiPemohonNama: string;
+  dibuatPemohonNama: string;
+  uraianPermintaan: string;
+  diterimaTanggal: string;
+  diterimaJam: string;
+  diterimaMtcNama: string;
+  targetPerbaikan: string;
+  perbaikanStartTanggal: string;
+  perbaikanFinishTanggal: string;
+  perbaikanStartJam: string;
+  perbaikanFinishJam: string;
+  penyebab: string;
+  uraianPerbaikan: string;
+  penggantiSparePart: string;
+  sparePartCondition: '' | 'baru' | 'bekas';
+  diketahuiPerbaikanNama: string;
+  dikerjakanNama: string;
+  verifikasiCatatan: string;
+  verifikasiTanggal: string;
+  verifikasiJam: string;
+  hasilStatus: '' | 'OK' | 'NG';
+  diketahuiVerifikasiNama: string;
+  diperiksaVerifikasiNama: string;
+}
+
+export interface PpkPayload {
+  noDokumen: string;
+  computerName: string;
+  userName: string;
+  dept: string;
+  tanggal: string;
+  jam: string;
+  jenisKeluhan1: string;
+  jenisKeluhan2: string;
+  userDeptHeadNama: string;
+  userSignNama: string;
+  jenisPengecekan1: string;
+  jenisPengecekan2: string;
+  counterMeasure1: string;
+  counterMeasure2: string;
+  counterMeasure3: string;
+  counterMeasure4: string;
+  counterMeasure5: string;
+  jenisKerusakan1: string;
+  jenisKerusakan2: string;
+  jenisKerusakan3: string;
+  jenisKerusakan4: string;
+  jenisKerusakan5: string;
+  jenisKerusakan6: string;
+  tglPenanganan: string;
+  jamMulai: string;
+  jamSelesai: string;
+  statusPerbaikan: '' | 'OK' | 'NG';
+  nextPlanOk1: string;
+  nextPlanOk2: string;
+  nextPlanNg1: string;
+  nextPlanNg2: string;
+  verifikasiUserNama: string;
+  verifikasiTsNama: string;
+}
+
+export type DocumentPayload =
+  | PmkPayload
+  | CutiPayload
+  | LemburPayload
+  | PpamPayload
+  | PpkPayload;
 
 export interface DocumentAttachmentItem {
   id: string;

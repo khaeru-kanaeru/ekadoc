@@ -6,6 +6,8 @@ import {
   LemburPayload,
   LemburRowItem,
   PmkPayload,
+  PpamPayload,
+  PpkPayload,
 } from '../types';
 
 export function createEmptyLemburRow(): LemburRowItem {
@@ -135,6 +137,82 @@ export function createDefaultLemburPayload(): LemburPayload {
   };
 }
 
+export function createDefaultPpamPayload(): PpamPayload {
+  const today = getTodayISO();
+  return {
+    namaAlatMesin: '',
+    noSeriAlatMesin: '',
+    noBeiAlatMesin: '',
+    bagianLineShift: '',
+    dibuatOleh: '',
+    tanggal: today,
+    jam: '',
+    noDok: '',
+    diketahuiPemohonNama: '',
+    dibuatPemohonNama: '',
+    uraianPermintaan: '',
+    diterimaTanggal: '',
+    diterimaJam: '',
+    diterimaMtcNama: '',
+    targetPerbaikan: '',
+    perbaikanStartTanggal: '',
+    perbaikanFinishTanggal: '',
+    perbaikanStartJam: '',
+    perbaikanFinishJam: '',
+    penyebab: '',
+    uraianPerbaikan: '',
+    penggantiSparePart: '',
+    sparePartCondition: '',
+    diketahuiPerbaikanNama: '',
+    dikerjakanNama: '',
+    verifikasiCatatan: '',
+    verifikasiTanggal: '',
+    verifikasiJam: '',
+    hasilStatus: '',
+    diketahuiVerifikasiNama: '',
+    diperiksaVerifikasiNama: '',
+  };
+}
+
+export function createDefaultPpkPayload(): PpkPayload {
+  const today = getTodayISO();
+  return {
+    noDokumen: '',
+    computerName: '',
+    userName: '',
+    dept: 'Produksi Export',
+    tanggal: today,
+    jam: '',
+    jenisKeluhan1: '',
+    jenisKeluhan2: '',
+    userDeptHeadNama: '',
+    userSignNama: '',
+    jenisPengecekan1: '',
+    jenisPengecekan2: '',
+    counterMeasure1: '',
+    counterMeasure2: '',
+    counterMeasure3: '',
+    counterMeasure4: '',
+    counterMeasure5: '',
+    jenisKerusakan1: '',
+    jenisKerusakan2: '',
+    jenisKerusakan3: '',
+    jenisKerusakan4: '',
+    jenisKerusakan5: '',
+    jenisKerusakan6: '',
+    tglPenanganan: '',
+    jamMulai: '',
+    jamSelesai: '',
+    statusPerbaikan: '',
+    nextPlanOk1: '',
+    nextPlanOk2: '',
+    nextPlanNg1: '',
+    nextPlanNg2: '',
+    verifikasiUserNama: '',
+    verifikasiTsNama: '',
+  };
+}
+
 export function createDefaultPayloadByDocType(
   docType: DocumentModuleId
 ): DocumentPayload {
@@ -145,6 +223,10 @@ export function createDefaultPayloadByDocType(
       return createDefaultCutiPayload();
     case 'lembur':
       return createDefaultLemburPayload();
+    case 'ppam':
+      return createDefaultPpamPayload();
+    case 'ppk':
+      return createDefaultPpkPayload();
   }
 }
 
@@ -167,6 +249,22 @@ export function buildDocumentMetaSummary(
     return {
       title: `Permohonan Cuti — ${target}`,
       subtitle: `${c.bagianDept || 'Bagian'} · ${days}`,
+    };
+  }
+  if (docType === 'ppam') {
+    const m = payload as PpamPayload;
+    const target = m.namaAlatMesin.trim() || 'Alat / Mesin';
+    return {
+      title: `PPAM — ${target}`,
+      subtitle: `${m.bagianLineShift || 'Produksi'} · ${m.noDok || 'FRM-EXP-PRD-019'}`,
+    };
+  }
+  if (docType === 'ppk') {
+    const k = payload as PpkPayload;
+    const target = k.computerName.trim() || k.userName.trim() || 'Komputer';
+    return {
+      title: `PPK — ${target}`,
+      subtitle: `${k.dept || 'Departemen'} · Ukuran A5 (A4 Portrait)`,
     };
   }
   const l = payload as LemburPayload;

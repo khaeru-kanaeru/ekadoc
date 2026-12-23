@@ -51,4 +51,28 @@ export const DOCUMENT_TYPES: DocumentTypeItem[] = [
     status: 'ready',
     orientation: 'landscape',
   },
+  {
+    id: 'ppam',
+    code: 'FRM-EXP-PRD-019',
+    revision: 'REV. 00',
+    name: 'Permintaan Perbaikan / Pembuatan Alat / Mesin',
+    shortName: 'Perbaikan Alat / Mesin (PPAM)',
+    category: 'Maintenance & Produksi',
+    description:
+      'Formulir permintaan perbaikan atau pembuatan alat/mesin produksi lengkap dengan catatan pelaksanaan MTC, pengganti spare part, dan verifikasi.',
+    status: 'ready',
+    orientation: 'portrait',
+  },
+  {
+    id: 'ppk',
+    code: 'FRM-MIT-012-00',
+    revision: 'REV. 00',
+    name: 'Permintaan Perbaikan Komputer (A5)',
+    shortName: 'Perbaikan Komputer (PPK)',
+    category: 'IT & Maintenance',
+    description:
+      'Formulir permintaan perbaikan komputer ukuran A5 (1 form pada separuh atas kertas A4 Portrait) dengan bagian User, Trouble Shooter, dan Verivikasi.',
+    status: 'ready',
+    orientation: 'portrait',
+  },
 ];

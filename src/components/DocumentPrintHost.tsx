@@ -9,11 +9,15 @@ import {
   LemburPayload,
   Manpower,
   PmkPayload,
+  PpamPayload,
+  PpkPayload,
 } from '../types';
 import { AttachmentPage } from './AttachmentPage';
 import { CutiFormPage } from './CutiFormPage';
 import { FormPage } from './FormPage';
 import { LemburFormPage } from './LemburFormPage';
+import { PpamFormPage } from './PpamFormPage';
+import { PpkFormPage } from './PpkFormPage';
 
 export interface PrintableDocumentBundle {
   docType: DocumentModuleId;
@@ -110,6 +114,40 @@ export const DocumentSheetStack: React.FC<DocumentSheetStackProps> = ({
             editable && onChangePayload
               ? (updater) =>
                   onChangePayload((prev) => updater(prev as LemburPayload))
+              : undefined
+          }
+          hidePageBar
+        />
+      )}
+
+      {bundle.docType === 'ppam' && (
+        <PpamFormPage
+          pageNumber={1}
+          mpDatabase={mpDatabase}
+          customLogo={customLogo}
+          onLogoUpload={onLogoUpload}
+          payload={bundle.payload as PpamPayload}
+          onChangePayload={
+            editable && onChangePayload
+              ? (updater) =>
+                  onChangePayload((prev) => updater(prev as PpamPayload))
+              : undefined
+          }
+          hidePageBar
+        />
+      )}
+
+      {bundle.docType === 'ppk' && (
+        <PpkFormPage
+          pageNumber={1}
+          mpDatabase={mpDatabase}
+          customLogo={customLogo}
+          onLogoUpload={onLogoUpload}
+          payload={bundle.payload as PpkPayload}
+          onChangePayload={
+            editable && onChangePayload
+              ? (updater) =>
+                  onChangePayload((prev) => updater(prev as PpkPayload))
               : undefined
           }
           hidePageBar

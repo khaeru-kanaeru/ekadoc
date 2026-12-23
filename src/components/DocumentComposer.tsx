@@ -28,6 +28,8 @@ import {
   LemburRowItem,
   Manpower,
   PmkPayload,
+  PpamPayload,
+  PpkPayload,
   UraianTemplateKey,
 } from '../types';
 import { buildMpIndex, SearchableMpInput } from './SearchableMpInput';
@@ -127,6 +129,14 @@ export const DocumentComposer: React.FC<DocumentComposerProps> = ({
     onChangePayload((prev) => updater(prev as LemburPayload));
   };
 
+  const updatePpam = (updater: (prev: PpamPayload) => PpamPayload) => {
+    onChangePayload((prev) => updater(prev as PpamPayload));
+  };
+
+  const updatePpk = (updater: (prev: PpkPayload) => PpkPayload) => {
+    onChangePayload((prev) => updater(prev as PpkPayload));
+  };
+
   const handleUploadAttachments = async (
     e: React.ChangeEvent<HTMLInputElement>
   ) => {
@@ -168,6 +178,8 @@ export const DocumentComposer: React.FC<DocumentComposerProps> = ({
   const pmk = docType === 'pmk' ? (payload as PmkPayload) : null;
   const cuti = docType === 'cuti' ? (payload as CutiPayload) : null;
   const lembur = docType === 'lembur' ? (payload as LemburPayload) : null;
+  const ppam = docType === 'ppam' ? (payload as PpamPayload) : null;
+  const ppk = docType === 'ppk' ? (payload as PpkPayload) : null;
 
   return (
     <div className="max-w-5xl mx-auto space-y-5 pb-12">
@@ -1879,6 +1891,1087 @@ export const DocumentComposer: React.FC<DocumentComposerProps> = ({
                     placeholder="Otomatis dari kolom Leader"
                     className="w-full px-2.5 py-1.5 text-xs border border-slate-300 rounded-md bg-white"
                   />
+                </div>
+              </div>
+            )}
+          </div>
+        </section>
+      )}
+
+      {/* MODULE 4: PPAM (FRM-EXP-PRD-019 REV. 00) */}
+      {ppam && (
+        <section className="bg-white border border-slate-200 rounded-xl p-5 space-y-5">
+          <div>
+            <h2 className="font-ui-display text-sm font-bold text-slate-900 m-0">
+              Permintaan Perbaikan / Pembuatan Alat / Mesin (FRM-EXP-PRD-019)
+            </h2>
+            <p className="text-xs text-slate-500 mt-0.5 mb-0">
+              Isi identitas alat/mesin, uraian problem, serta catatan
+              pelaksanaan MTC dan verifikasi jika sudah dikerjakan.
+            </p>
+          </div>
+
+          {/* Identitas Alat & Permintaan */}
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div>
+              <label className="block text-xs font-semibold text-slate-700 mb-1">
+                Nama Alat / Mesin
+              </label>
+              <input
+                type="text"
+                value={ppam.namaAlatMesin}
+                onChange={(e) =>
+                  updatePpam((prev) => ({
+                    ...prev,
+                    namaAlatMesin: e.target.value,
+                  }))
+                }
+                placeholder="Contoh: Mesin Crimping / Jig Assembly"
+                className="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg focus:outline-none focus:border-blue-600"
+              />
+            </div>
+
+            <div>
+              <label className="block text-xs font-semibold text-slate-700 mb-1">
+                No Seri Alat / Mesin
+              </label>
+              <input
+                type="text"
+                value={ppam.noSeriAlatMesin}
+                onChange={(e) =>
+                  updatePpam((prev) => ({
+                    ...prev,
+                    noSeriAlatMesin: e.target.value,
+                  }))
+                }
+                placeholder="Nomor seri alat / mesin"
+                className="w-full px-3 py-2 text-sm font-ui-mono border border-slate-300 rounded-lg focus:outline-none focus:border-blue-600"
+              />
+            </div>
+
+            <div>
+              <label className="block text-xs font-semibold text-slate-700 mb-1">
+                No.BEI Alat / Mesin
+              </label>
+              <input
+                type="text"
+                value={ppam.noBeiAlatMesin}
+                onChange={(e) =>
+                  updatePpam((prev) => ({
+                    ...prev,
+                    noBeiAlatMesin: e.target.value,
+                  }))
+                }
+                placeholder="Nomor inventaris BEI"
+                className="w-full px-3 py-2 text-sm font-ui-mono border border-slate-300 rounded-lg focus:outline-none focus:border-blue-600"
+              />
+            </div>
+
+            <div>
+              <label className="block text-xs font-semibold text-slate-700 mb-1">
+                Bagian Line / Shift
+              </label>
+              <input
+                type="text"
+                value={ppam.bagianLineShift}
+                onChange={(e) =>
+                  updatePpam((prev) => ({
+                    ...prev,
+                    bagianLineShift: e.target.value,
+                  }))
+                }
+                placeholder="Contoh: Produksi Export / Shift 1"
+                className="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg focus:outline-none focus:border-blue-600"
+              />
+            </div>
+
+            <div>
+              <label className="block text-xs font-semibold text-slate-700 mb-1">
+                DIBUAT (Cari dari Database MP)
+              </label>
+              <SearchableMpInput
+                value={ppam.dibuatOleh}
+                indexedMp={mpIndexBundle.indexed}
+                placeholder="Ketik nama atau NIK pembuat..."
+                className="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg focus:outline-none focus:border-blue-600"
+                onChangeText={(val) =>
+                  updatePpam((prev) => ({ ...prev, dibuatOleh: val }))
+                }
+                onSelectMp={(mp) => {
+                  updatePpam((prev) => ({
+                    ...prev,
+                    dibuatOleh: mp.nama,
+                    bagianLineShift:
+                      prev.bagianLineShift || mp.lineDetail || '',
+                  }));
+                }}
+              />
+            </div>
+
+            <div>
+              <label className="block text-xs font-semibold text-slate-700 mb-1">
+                No. Dok.
+              </label>
+              <input
+                type="text"
+                value={ppam.noDok}
+                onChange={(e) =>
+                  updatePpam((prev) => ({ ...prev, noDok: e.target.value }))
+                }
+                placeholder="Nomor dokumen (opsional)"
+                className="w-full px-3 py-2 text-sm font-ui-mono border border-slate-300 rounded-lg focus:outline-none focus:border-blue-600"
+              />
+            </div>
+
+            <div>
+              <label className="block text-xs font-semibold text-slate-700 mb-1">
+                Tanggal Permintaan
+              </label>
+              <input
+                type="date"
+                value={ppam.tanggal}
+                onChange={(e) =>
+                  updatePpam((prev) => ({ ...prev, tanggal: e.target.value }))
+                }
+                className="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg focus:outline-none focus:border-blue-600"
+              />
+            </div>
+
+            <div>
+              <label className="block text-xs font-semibold text-slate-700 mb-1">
+                Jam Permintaan
+              </label>
+              <input
+                type="text"
+                value={ppam.jam}
+                onChange={(e) =>
+                  updatePpam((prev) => ({ ...prev, jam: e.target.value }))
+                }
+                placeholder="Contoh: 08:15"
+                className="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg focus:outline-none focus:border-blue-600"
+              />
+            </div>
+          </div>
+
+          <div>
+            <label className="block text-xs font-semibold text-slate-700 mb-1">
+              URAIAN PERMINTAAN / PROBLEM
+            </label>
+            <textarea
+              rows={4}
+              value={ppam.uraianPermintaan}
+              onChange={(e) =>
+                updatePpam((prev) => ({
+                  ...prev,
+                  uraianPermintaan: e.target.value,
+                }))
+              }
+              placeholder="Jelaskan kendala alat/mesin atau spesifikasi pembuatan yang diminta..."
+              className="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg focus:outline-none focus:border-blue-600"
+            />
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div>
+              <label className="block text-xs font-semibold text-slate-700 mb-1">
+                Nama Diketahui — Pemohon (Opsional)
+              </label>
+              <input
+                type="text"
+                value={ppam.diketahuiPemohonNama}
+                onChange={(e) =>
+                  updatePpam((prev) => ({
+                    ...prev,
+                    diketahuiPemohonNama: e.target.value,
+                  }))
+                }
+                placeholder="Kosongkan untuk kolom TTD basah"
+                className="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg"
+              />
+            </div>
+            <div>
+              <label className="block text-xs font-semibold text-slate-700 mb-1">
+                Nama Dibuat — Pemohon (Opsional)
+              </label>
+              <input
+                type="text"
+                value={ppam.dibuatPemohonNama}
+                onChange={(e) =>
+                  updatePpam((prev) => ({
+                    ...prev,
+                    dibuatPemohonNama: e.target.value,
+                  }))
+                }
+                placeholder="Kosongkan untuk kolom TTD basah"
+                className="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg"
+              />
+            </div>
+          </div>
+
+          {/* Collapsible MTC Execution & Verification Section */}
+          <div className="border-t border-slate-100 pt-3">
+            <button
+              type="button"
+              onClick={() => setShowOptionalSection((v) => !v)}
+              className="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-600 hover:text-slate-900 cursor-pointer"
+            >
+              {showOptionalSection ? (
+                <ChevronUp className="w-4 h-4" />
+              ) : (
+                <ChevronDown className="w-4 h-4" />
+              )}
+              Bagian Diterima (MTC), Tindakan Pelaksanaan &amp; Verivikasi
+              (Opsional)
+            </button>
+
+            {showOptionalSection && (
+              <div className="mt-3 space-y-4">
+                {/* Diterima MTC & Target */}
+                <div className="p-4 bg-slate-50 border border-slate-200 rounded-lg space-y-3">
+                  <p className="text-xs font-bold text-slate-700 uppercase m-0">
+                    Diterima (MTC) &amp; Target Perbaikan
+                  </p>
+                  <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
+                    <div>
+                      <label className="block text-xs font-semibold text-slate-700 mb-1">
+                        Tanggal Diterima
+                      </label>
+                      <input
+                        type="date"
+                        value={ppam.diterimaTanggal}
+                        onChange={(e) =>
+                          updatePpam((prev) => ({
+                            ...prev,
+                            diterimaTanggal: e.target.value,
+                          }))
+                        }
+                        className="w-full px-3 py-1.5 text-xs border border-slate-300 rounded-md bg-white"
+                      />
+                    </div>
+                    <div>
+                      <label className="block text-xs font-semibold text-slate-700 mb-1">
+                        Jam Diterima
+                      </label>
+                      <input
+                        type="text"
+                        value={ppam.diterimaJam}
+                        onChange={(e) =>
+                          updatePpam((prev) => ({
+                            ...prev,
+                            diterimaJam: e.target.value,
+                          }))
+                        }
+                        placeholder="08:30"
+                        className="w-full px-3 py-1.5 text-xs border border-slate-300 rounded-md bg-white"
+                      />
+                    </div>
+                    <div>
+                      <label className="block text-xs font-semibold text-slate-700 mb-1">
+                        Nama Penerima MTC (Opsional)
+                      </label>
+                      <input
+                        type="text"
+                        value={ppam.diterimaMtcNama}
+                        onChange={(e) =>
+                          updatePpam((prev) => ({
+                            ...prev,
+                            diterimaMtcNama: e.target.value,
+                          }))
+                        }
+                        className="w-full px-3 py-1.5 text-xs border border-slate-300 rounded-md bg-white"
+                      />
+                    </div>
+                  </div>
+                  <div>
+                    <label className="block text-xs font-semibold text-slate-700 mb-1">
+                      Tanggal &amp; Jam Target Perbaikan
+                    </label>
+                    <input
+                      type="text"
+                      value={ppam.targetPerbaikan}
+                      onChange={(e) =>
+                        updatePpam((prev) => ({
+                          ...prev,
+                          targetPerbaikan: e.target.value,
+                        }))
+                      }
+                      placeholder="Contoh: 23/12/2026 — 14:00 WIB"
+                      className="w-full px-3 py-1.5 text-xs border border-slate-300 rounded-md bg-white"
+                    />
+                  </div>
+                </div>
+
+                {/* Tindakan Pelaksanaan */}
+                <div className="p-4 bg-slate-50 border border-slate-200 rounded-lg space-y-3">
+                  <p className="text-xs font-bold text-slate-700 uppercase m-0">
+                    Tindakan Pelaksanaan &amp; Spare Part
+                  </p>
+                  <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
+                    <div>
+                      <label className="block text-xs font-semibold text-slate-700 mb-1">
+                        Tanggal Start
+                      </label>
+                      <input
+                        type="date"
+                        value={ppam.perbaikanStartTanggal}
+                        onChange={(e) =>
+                          updatePpam((prev) => ({
+                            ...prev,
+                            perbaikanStartTanggal: e.target.value,
+                          }))
+                        }
+                        className="w-full px-2.5 py-1.5 text-xs border border-slate-300 rounded-md bg-white"
+                      />
+                    </div>
+                    <div>
+                      <label className="block text-xs font-semibold text-slate-700 mb-1">
+                        Tanggal Finish
+                      </label>
+                      <input
+                        type="date"
+                        value={ppam.perbaikanFinishTanggal}
+                        onChange={(e) =>
+                          updatePpam((prev) => ({
+                            ...prev,
+                            perbaikanFinishTanggal: e.target.value,
+                          }))
+                        }
+                        className="w-full px-2.5 py-1.5 text-xs border border-slate-300 rounded-md bg-white"
+                      />
+                    </div>
+                    <div>
+                      <label className="block text-xs font-semibold text-slate-700 mb-1">
+                        Jam Start
+                      </label>
+                      <input
+                        type="text"
+                        value={ppam.perbaikanStartJam}
+                        onChange={(e) =>
+                          updatePpam((prev) => ({
+                            ...prev,
+                            perbaikanStartJam: e.target.value,
+                          }))
+                        }
+                        placeholder="08:30"
+                        className="w-full px-2.5 py-1.5 text-xs border border-slate-300 rounded-md bg-white"
+                      />
+                    </div>
+                    <div>
+                      <label className="block text-xs font-semibold text-slate-700 mb-1">
+                        Jam Finish
+                      </label>
+                      <input
+                        type="text"
+                        value={ppam.perbaikanFinishJam}
+                        onChange={(e) =>
+                          updatePpam((prev) => ({
+                            ...prev,
+                            perbaikanFinishJam: e.target.value,
+                          }))
+                        }
+                        placeholder="10:00"
+                        className="w-full px-2.5 py-1.5 text-xs border border-slate-300 rounded-md bg-white"
+                      />
+                    </div>
+                  </div>
+
+                  <div>
+                    <label className="block text-xs font-semibold text-slate-700 mb-1">
+                      PENYEBAB
+                    </label>
+                    <textarea
+                      rows={2}
+                      value={ppam.penyebab}
+                      onChange={(e) =>
+                        updatePpam((prev) => ({
+                          ...prev,
+                          penyebab: e.target.value,
+                        }))
+                      }
+                      className="w-full px-3 py-1.5 text-xs border border-slate-300 rounded-md bg-white"
+                    />
+                  </div>
+
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+                    <div>
+                      <label className="block text-xs font-semibold text-slate-700 mb-1">
+                        URAIAN PERBAIKAN
+                      </label>
+                      <textarea
+                        rows={3}
+                        value={ppam.uraianPerbaikan}
+                        onChange={(e) =>
+                          updatePpam((prev) => ({
+                            ...prev,
+                            uraianPerbaikan: e.target.value,
+                          }))
+                        }
+                        className="w-full px-3 py-1.5 text-xs border border-slate-300 rounded-md bg-white"
+                      />
+                    </div>
+                    <div className="space-y-2">
+                      <div>
+                        <label className="block text-xs font-semibold text-slate-700 mb-1">
+                          PENGGANTI SPARE PART
+                        </label>
+                        <textarea
+                          rows={2}
+                          value={ppam.penggantiSparePart}
+                          onChange={(e) =>
+                            updatePpam((prev) => ({
+                              ...prev,
+                              penggantiSparePart: e.target.value,
+                            }))
+                          }
+                          className="w-full px-3 py-1.5 text-xs border border-slate-300 rounded-md bg-white"
+                        />
+                      </div>
+                      <div className="flex items-center gap-2">
+                        <span className="text-xs font-semibold text-slate-700">
+                          Kondisi Spare Part:
+                        </span>
+                        {(
+                          [
+                            { val: '', label: 'Belum dipilih' },
+                            { val: 'baru', label: 'Baru' },
+                            { val: 'bekas', label: 'Bekas' },
+                          ] as const
+                        ).map((opt) => (
+                          <button
+                            key={opt.val || 'none'}
+                            type="button"
+                            onClick={() =>
+                              updatePpam((prev) => ({
+                                ...prev,
+                                sparePartCondition: opt.val,
+                              }))
+                            }
+                            className={`px-2.5 py-1 text-xs font-semibold rounded-md border cursor-pointer ${
+                              ppam.sparePartCondition === opt.val
+                                ? 'bg-blue-600 text-white border-blue-600'
+                                : 'bg-white text-slate-700 border-slate-300 hover:bg-slate-100'
+                            }`}
+                          >
+                            {opt.label}
+                          </button>
+                        ))}
+                      </div>
+                    </div>
+                  </div>
+
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+                    <input
+                      type="text"
+                      value={ppam.diketahuiPerbaikanNama}
+                      onChange={(e) =>
+                        updatePpam((prev) => ({
+                          ...prev,
+                          diketahuiPerbaikanNama: e.target.value,
+                        }))
+                      }
+                      placeholder="Nama Diketahui — Perbaikan (opsional)"
+                      className="w-full px-3 py-1.5 text-xs border border-slate-300 rounded-md bg-white"
+                    />
+                    <input
+                      type="text"
+                      value={ppam.dikerjakanNama}
+                      onChange={(e) =>
+                        updatePpam((prev) => ({
+                          ...prev,
+                          dikerjakanNama: e.target.value,
+                        }))
+                      }
+                      placeholder="Nama Dikerjakan (opsional)"
+                      className="w-full px-3 py-1.5 text-xs border border-slate-300 rounded-md bg-white"
+                    />
+                  </div>
+                </div>
+
+                {/* Verivikasi */}
+                <div className="p-4 bg-slate-50 border border-slate-200 rounded-lg space-y-3">
+                  <p className="text-xs font-bold text-slate-700 uppercase m-0">
+                    Verivikasi &amp; Keterangan Hasil
+                  </p>
+                  <textarea
+                    rows={2}
+                    value={ppam.verifikasiCatatan}
+                    onChange={(e) =>
+                      updatePpam((prev) => ({
+                        ...prev,
+                        verifikasiCatatan: e.target.value,
+                      }))
+                    }
+                    placeholder="Catatan verifikasi..."
+                    className="w-full px-3 py-1.5 text-xs border border-slate-300 rounded-md bg-white"
+                  />
+                  <div className="grid grid-cols-1 md:grid-cols-3 gap-3 items-end">
+                    <div>
+                      <label className="block text-xs font-semibold text-slate-700 mb-1">
+                        Tanggal Verivikasi
+                      </label>
+                      <input
+                        type="date"
+                        value={ppam.verifikasiTanggal}
+                        onChange={(e) =>
+                          updatePpam((prev) => ({
+                            ...prev,
+                            verifikasiTanggal: e.target.value,
+                          }))
+                        }
+                        className="w-full px-3 py-1.5 text-xs border border-slate-300 rounded-md bg-white"
+                      />
+                    </div>
+                    <div>
+                      <label className="block text-xs font-semibold text-slate-700 mb-1">
+                        Jam Verivikasi
+                      </label>
+                      <input
+                        type="text"
+                        value={ppam.verifikasiJam}
+                        onChange={(e) =>
+                          updatePpam((prev) => ({
+                            ...prev,
+                            verifikasiJam: e.target.value,
+                          }))
+                        }
+                        placeholder="10:30"
+                        className="w-full px-3 py-1.5 text-xs border border-slate-300 rounded-md bg-white"
+                      />
+                    </div>
+                    <div className="flex items-center gap-2">
+                      <span className="text-xs font-semibold text-slate-700">
+                        Hasil:
+                      </span>
+                      {(
+                        [
+                          { val: '', label: 'Kosong' },
+                          { val: 'OK', label: 'OK' },
+                          { val: 'NG', label: 'NG' },
+                        ] as const
+                      ).map((opt) => (
+                        <button
+                          key={opt.val || 'clear'}
+                          type="button"
+                          onClick={() =>
+                            updatePpam((prev) => ({
+                              ...prev,
+                              hasilStatus: opt.val,
+                            }))
+                          }
+                          className={`px-3 py-1.5 text-xs font-semibold rounded-md border cursor-pointer ${
+                            ppam.hasilStatus === opt.val
+                              ? 'bg-blue-600 text-white border-blue-600'
+                              : 'bg-white text-slate-700 border-slate-300 hover:bg-slate-100'
+                          }`}
+                        >
+                          {opt.label}
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+                    <input
+                      type="text"
+                      value={ppam.diketahuiVerifikasiNama}
+                      onChange={(e) =>
+                        updatePpam((prev) => ({
+                          ...prev,
+                          diketahuiVerifikasiNama: e.target.value,
+                        }))
+                      }
+                      placeholder="Nama Diketahui — Verivikasi (opsional)"
+                      className="w-full px-3 py-1.5 text-xs border border-slate-300 rounded-md bg-white"
+                    />
+                    <input
+                      type="text"
+                      value={ppam.diperiksaVerifikasiNama}
+                      onChange={(e) =>
+                        updatePpam((prev) => ({
+                          ...prev,
+                          diperiksaVerifikasiNama: e.target.value,
+                        }))
+                      }
+                      placeholder="Nama Diperiksa — Verivikasi (opsional)"
+                      className="w-full px-3 py-1.5 text-xs border border-slate-300 rounded-md bg-white"
+                    />
+                  </div>
+                </div>
+              </div>
+            )}
+          </div>
+        </section>
+      )}
+
+      {/* MODULE 5: PPK (FRM-MIT-012-00 — 1 Form Ukuran A5 di Separuh Atas A4 Portrait) */}
+      {ppk && (
+        <section className="bg-white border border-slate-200 rounded-xl p-5 space-y-5">
+          <div>
+            <h2 className="font-ui-display text-sm font-bold text-slate-900 m-0">
+              Permintaan Perbaikan Komputer (FRM-MIT-012-00 · Ukuran A5)
+            </h2>
+            <p className="text-xs text-slate-500 mt-0.5 mb-0">
+              Dicetak 1 formulir berukuran A5 pada separuh atas kertas A4
+              Portrait (bagian bawah dibiarkan kosong agar ukuran cetak tetap
+              A5).
+            </p>
+          </div>
+
+          {/* Di isi oleh User */}
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div>
+              <label className="block text-xs font-semibold text-slate-700 mb-1">
+                No. Dokumen (Opsional)
+              </label>
+              <input
+                type="text"
+                value={ppk.noDokumen}
+                onChange={(e) =>
+                  updatePpk((prev) => ({ ...prev, noDokumen: e.target.value }))
+                }
+                placeholder="Contoh: 001/PPK/XII/2026"
+                className="w-full px-3 py-2 text-sm font-ui-mono border border-slate-300 rounded-lg focus:outline-none focus:border-blue-600"
+              />
+            </div>
+
+            <div>
+              <label className="block text-xs font-semibold text-slate-700 mb-1">
+                Computer Name
+              </label>
+              <input
+                type="text"
+                value={ppk.computerName}
+                onChange={(e) =>
+                  updatePpk((prev) => ({
+                    ...prev,
+                    computerName: e.target.value,
+                  }))
+                }
+                placeholder="Contoh: PC-EXP-01 / LAPTOP-ADMIN"
+                className="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg focus:outline-none focus:border-blue-600"
+              />
+            </div>
+
+            <div>
+              <label className="block text-xs font-semibold text-slate-700 mb-1">
+                User (Cari dari Database MP)
+              </label>
+              <SearchableMpInput
+                value={ppk.userName}
+                indexedMp={mpIndexBundle.indexed}
+                placeholder="Ketik nama atau NIK user..."
+                className="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg focus:outline-none focus:border-blue-600"
+                onChangeText={(val) =>
+                  updatePpk((prev) => ({ ...prev, userName: val }))
+                }
+                onSelectMp={(mp) => {
+                  updatePpk((prev) => ({
+                    ...prev,
+                    userName: mp.nama,
+                    dept: prev.dept || mp.lineDetail || '',
+                  }));
+                }}
+              />
+            </div>
+
+            <div>
+              <label className="block text-xs font-semibold text-slate-700 mb-1">
+                Dept.
+              </label>
+              <input
+                type="text"
+                value={ppk.dept}
+                onChange={(e) =>
+                  updatePpk((prev) => ({ ...prev, dept: e.target.value }))
+                }
+                placeholder="Produksi Export"
+                className="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg focus:outline-none focus:border-blue-600"
+              />
+            </div>
+
+            <div>
+              <label className="block text-xs font-semibold text-slate-700 mb-1">
+                Tanggal
+              </label>
+              <input
+                type="date"
+                value={ppk.tanggal}
+                onChange={(e) =>
+                  updatePpk((prev) => ({ ...prev, tanggal: e.target.value }))
+                }
+                className="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg focus:outline-none focus:border-blue-600"
+              />
+            </div>
+
+            <div>
+              <label className="block text-xs font-semibold text-slate-700 mb-1">
+                Jam
+              </label>
+              <input
+                type="text"
+                value={ppk.jam}
+                onChange={(e) =>
+                  updatePpk((prev) => ({ ...prev, jam: e.target.value }))
+                }
+                placeholder="Contoh: 08:30"
+                className="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg focus:outline-none focus:border-blue-600"
+              />
+            </div>
+          </div>
+
+          <div className="space-y-2">
+            <label className="block text-xs font-semibold text-slate-700">
+              Jenis Keluhan (2 Baris)
+            </label>
+            <input
+              type="text"
+              value={ppk.jenisKeluhan1}
+              onChange={(e) =>
+                updatePpk((prev) => ({
+                  ...prev,
+                  jenisKeluhan1: e.target.value,
+                }))
+              }
+              placeholder="Keluhan baris 1..."
+              className="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg focus:outline-none focus:border-blue-600"
+            />
+            <input
+              type="text"
+              value={ppk.jenisKeluhan2}
+              onChange={(e) =>
+                updatePpk((prev) => ({
+                  ...prev,
+                  jenisKeluhan2: e.target.value,
+                }))
+              }
+              placeholder="Keluhan baris 2 (opsional)..."
+              className="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg focus:outline-none focus:border-blue-600"
+            />
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div>
+              <label className="block text-xs font-semibold text-slate-700 mb-1">
+                Nama Dept. Head — Kolom User (Opsional)
+              </label>
+              <input
+                type="text"
+                value={ppk.userDeptHeadNama}
+                onChange={(e) =>
+                  updatePpk((prev) => ({
+                    ...prev,
+                    userDeptHeadNama: e.target.value,
+                  }))
+                }
+                placeholder="Kosongkan untuk TTD basah"
+                className="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg"
+              />
+            </div>
+            <div>
+              <label className="block text-xs font-semibold text-slate-700 mb-1">
+                Nama User — Kolom TTD User (Opsional)
+              </label>
+              <input
+                type="text"
+                value={ppk.userSignNama}
+                onChange={(e) =>
+                  updatePpk((prev) => ({
+                    ...prev,
+                    userSignNama: e.target.value,
+                  }))
+                }
+                placeholder="Kosongkan untuk TTD basah"
+                className="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg"
+              />
+            </div>
+          </div>
+
+          {/* Collapsible Trouble Shooter & Verivikasi Section */}
+          <div className="border-t border-slate-100 pt-3">
+            <button
+              type="button"
+              onClick={() => setShowOptionalSection((v) => !v)}
+              className="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-600 hover:text-slate-900 cursor-pointer"
+            >
+              {showOptionalSection ? (
+                <ChevronUp className="w-4 h-4" />
+              ) : (
+                <ChevronDown className="w-4 h-4" />
+              )}
+              Bagian Trouble Shooter &amp; Verivikasi (Opsional)
+            </button>
+
+            {showOptionalSection && (
+              <div className="mt-3 space-y-4">
+                <div className="p-4 bg-slate-50 border border-slate-200 rounded-lg space-y-3">
+                  <p className="text-xs font-bold text-slate-700 uppercase m-0">
+                    Di isi oleh Trouble shouter
+                  </p>
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div className="space-y-2">
+                      <label className="block text-xs font-semibold text-slate-700">
+                        Jenis Pengecekan (2 Baris)
+                      </label>
+                      <input
+                        type="text"
+                        value={ppk.jenisPengecekan1}
+                        onChange={(e) =>
+                          updatePpk((prev) => ({
+                            ...prev,
+                            jenisPengecekan1: e.target.value,
+                          }))
+                        }
+                        placeholder="Pengecekan baris 1..."
+                        className="w-full px-3 py-1.5 text-xs border border-slate-300 rounded-md bg-white"
+                      />
+                      <input
+                        type="text"
+                        value={ppk.jenisPengecekan2}
+                        onChange={(e) =>
+                          updatePpk((prev) => ({
+                            ...prev,
+                            jenisPengecekan2: e.target.value,
+                          }))
+                        }
+                        placeholder="Pengecekan baris 2..."
+                        className="w-full px-3 py-1.5 text-xs border border-slate-300 rounded-md bg-white"
+                      />
+
+                      <label className="block text-xs font-semibold text-slate-700 pt-2">
+                        Counter meassure (5 Baris)
+                      </label>
+                      {(
+                        [
+                          'counterMeasure1',
+                          'counterMeasure2',
+                          'counterMeasure3',
+                          'counterMeasure4',
+                          'counterMeasure5',
+                        ] as const
+                      ).map((key, idx) => (
+                        <input
+                          key={key}
+                          type="text"
+                          value={ppk[key]}
+                          onChange={(e) =>
+                            updatePpk((prev) => ({
+                              ...prev,
+                              [key]: e.target.value,
+                            }))
+                          }
+                          placeholder={`Counter measure baris ${idx + 1}...`}
+                          className="w-full px-3 py-1.5 text-xs border border-slate-300 rounded-md bg-white"
+                        />
+                      ))}
+                    </div>
+
+                    <div className="space-y-2">
+                      <label className="block text-xs font-semibold text-slate-700">
+                        Jenis Kerusakan (6 Baris)
+                      </label>
+                      {(
+                        [
+                          'jenisKerusakan1',
+                          'jenisKerusakan2',
+                          'jenisKerusakan3',
+                          'jenisKerusakan4',
+                          'jenisKerusakan5',
+                          'jenisKerusakan6',
+                        ] as const
+                      ).map((key, idx) => (
+                        <input
+                          key={key}
+                          type="text"
+                          value={ppk[key]}
+                          onChange={(e) =>
+                            updatePpk((prev) => ({
+                              ...prev,
+                              [key]: e.target.value,
+                            }))
+                          }
+                          placeholder={`Jenis kerusakan baris ${idx + 1}...`}
+                          className="w-full px-3 py-1.5 text-xs border border-slate-300 rounded-md bg-white"
+                        />
+                      ))}
+                    </div>
+                  </div>
+
+                  <div className="grid grid-cols-1 md:grid-cols-3 gap-3 pt-1">
+                    <div>
+                      <label className="block text-xs font-semibold text-slate-700 mb-1">
+                        Tgl Penanganan
+                      </label>
+                      <input
+                        type="date"
+                        value={ppk.tglPenanganan}
+                        onChange={(e) =>
+                          updatePpk((prev) => ({
+                            ...prev,
+                            tglPenanganan: e.target.value,
+                          }))
+                        }
+                        className="w-full px-3 py-1.5 text-xs border border-slate-300 rounded-md bg-white"
+                      />
+                    </div>
+                    <div>
+                      <label className="block text-xs font-semibold text-slate-700 mb-1">
+                        Jam Mulai
+                      </label>
+                      <input
+                        type="text"
+                        value={ppk.jamMulai}
+                        onChange={(e) =>
+                          updatePpk((prev) => ({
+                            ...prev,
+                            jamMulai: e.target.value,
+                          }))
+                        }
+                        placeholder="09:00"
+                        className="w-full px-3 py-1.5 text-xs border border-slate-300 rounded-md bg-white"
+                      />
+                    </div>
+                    <div>
+                      <label className="block text-xs font-semibold text-slate-700 mb-1">
+                        s/d Jam
+                      </label>
+                      <input
+                        type="text"
+                        value={ppk.jamSelesai}
+                        onChange={(e) =>
+                          updatePpk((prev) => ({
+                            ...prev,
+                            jamSelesai: e.target.value,
+                          }))
+                        }
+                        placeholder="10:30"
+                        className="w-full px-3 py-1.5 text-xs border border-slate-300 rounded-md bg-white"
+                      />
+                    </div>
+                  </div>
+                </div>
+
+                {/* Verivikasi */}
+                <div className="p-4 bg-slate-50 border border-slate-200 rounded-lg space-y-3">
+                  <p className="text-xs font-bold text-slate-700 uppercase m-0">
+                    Verivikasi
+                  </p>
+                  <div className="flex items-center gap-2">
+                    <span className="text-xs font-semibold text-slate-700">
+                      Status Perbaikan:
+                    </span>
+                    {(
+                      [
+                        { val: '', label: 'Kosong' },
+                        { val: 'OK', label: 'OK' },
+                        { val: 'NG', label: 'NG' },
+                      ] as const
+                    ).map((opt) => (
+                      <button
+                        key={opt.val || 'clear'}
+                        type="button"
+                        onClick={() =>
+                          updatePpk((prev) => ({
+                            ...prev,
+                            statusPerbaikan: opt.val,
+                          }))
+                        }
+                        className={`px-3 py-1.5 text-xs font-semibold rounded-md border cursor-pointer ${
+                          ppk.statusPerbaikan === opt.val
+                            ? 'bg-blue-600 text-white border-blue-600'
+                            : 'bg-white text-slate-700 border-slate-300 hover:bg-slate-100'
+                        }`}
+                      >
+                        {opt.label}
+                      </button>
+                    ))}
+                  </div>
+
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+                    <div className="space-y-1.5">
+                      <label className="block text-xs font-semibold text-slate-700">
+                        Next plan (Baris OK)
+                      </label>
+                      <input
+                        type="text"
+                        value={ppk.nextPlanOk1}
+                        onChange={(e) =>
+                          updatePpk((prev) => ({
+                            ...prev,
+                            nextPlanOk1: e.target.value,
+                          }))
+                        }
+                        placeholder="Baris 1..."
+                        className="w-full px-3 py-1.5 text-xs border border-slate-300 rounded-md bg-white"
+                      />
+                      <input
+                        type="text"
+                        value={ppk.nextPlanOk2}
+                        onChange={(e) =>
+                          updatePpk((prev) => ({
+                            ...prev,
+                            nextPlanOk2: e.target.value,
+                          }))
+                        }
+                        placeholder="Baris 2..."
+                        className="w-full px-3 py-1.5 text-xs border border-slate-300 rounded-md bg-white"
+                      />
+                    </div>
+                    <div className="space-y-1.5">
+                      <label className="block text-xs font-semibold text-slate-700">
+                        Next plan (Baris NG)
+                      </label>
+                      <input
+                        type="text"
+                        value={ppk.nextPlanNg1}
+                        onChange={(e) =>
+                          updatePpk((prev) => ({
+                            ...prev,
+                            nextPlanNg1: e.target.value,
+                          }))
+                        }
+                        placeholder="Baris 1..."
+                        className="w-full px-3 py-1.5 text-xs border border-slate-300 rounded-md bg-white"
+                      />
+                      <input
+                        type="text"
+                        value={ppk.nextPlanNg2}
+                        onChange={(e) =>
+                          updatePpk((prev) => ({
+                            ...prev,
+                            nextPlanNg2: e.target.value,
+                          }))
+                        }
+                        placeholder="Baris 2..."
+                        className="w-full px-3 py-1.5 text-xs border border-slate-300 rounded-md bg-white"
+                      />
+                    </div>
+                  </div>
+
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+                    <input
+                      type="text"
+                      value={ppk.verifikasiUserNama}
+                      onChange={(e) =>
+                        updatePpk((prev) => ({
+                          ...prev,
+                          verifikasiUserNama: e.target.value,
+                        }))
+                      }
+                      placeholder="Nama User — Verivikasi (opsional)"
+                      className="w-full px-3 py-1.5 text-xs border border-slate-300 rounded-md bg-white"
+                    />
+                    <input
+                      type="text"
+                      value={ppk.verifikasiTsNama}
+                      onChange={(e) =>
+                        updatePpk((prev) => ({
+                          ...prev,
+                          verifikasiTsNama: e.target.value,
+                        }))
+                      }
+                      placeholder="Nama Trouble Shooter — Verivikasi (opsional)"
+                      className="w-full px-3 py-1.5 text-xs border border-slate-300 rounded-md bg-white"
+                    />
+                  </div>
                 </div>
               </div>
             )}
